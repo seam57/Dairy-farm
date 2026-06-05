@@ -12,7 +12,7 @@ from django.db.models import Sum
 from decimal import Decimal
 
 # আপনার মডেলগুলো ইমপোর্ট করা হচ্ছে
-from .models import UserProfile, Animal, DailyFarmDiary, HealthConsultation, VaccinationRecord
+from .models import UserProfile, Animal, DailyFarmDiary, HealthConsultation, VaccinationRecord, FeedStock, FeedUsage
 
 # --- RAG System ---
 import json as _json
@@ -274,6 +274,113 @@ def delete_animal_view(request, animal_id):
         VaccinationRecord.objects.filter(animal=animal).delete()
         animal.delete()
     return redirect('farmer_dashboard')
+
+
+# --- Feed Stock View ---
+@login_required
+def feed_stock_view(request):
+    from django.db.models import Sum
+
+    # Feed কেনার form submit
+    if request.method == 'POST':
+        action = request.POST.get('action')
+
+        if action == 'buy':
+            feed_name    = request.POST.get('feed_name', '').strip()
+            feed_type    = request.POST.get('feed_type', 'other')
+            quantity_kg  = float(request.POST.get('quantity_kg', 0) or 0)
+            price_per_kg = float(request.POST.get('price_per_kg', 0) or 0)
+            note         = request.POST.get('note', '').strip()
+
+            if feed_name and quantity_kg > 0 and price_per_kg > 0:
+                total_cost = quantity_kg * price_per_kg
+                FeedStock.objects.create(
+                    farmer=request.user,
+                    feed_type=feed_type,
+                    feed_name=feed_name,
+                    quantity_kg=quantity_kg,
+                    price_per_kg=price_per_kg,
+                    total_cost=total_cost,
+                    remaining_kg=quantity_kg,
+                    note=note,
+                )
+            return redirect('feed_stock')
+
+        elif action == 'use':
+            stock_id = request.POST.get('stock_id')
+            stock = FeedStock.objects.filter(id=stock_id, farmer=request.user).first()
+
+            if stock:
+                animals = Animal.objects.filter(owner=request.user)
+                total_used = 0
+
+                for animal in animals:
+                    qty_key = f'qty_{animal.id}'
+                    qty = float(request.POST.get(qty_key, 0) or 0)
+
+                    if qty > 0:
+                        # stock এর চেয়ে বেশি না
+                        qty = min(qty, float(stock.remaining_kg) - total_used)
+                        if qty <= 0:
+                            break
+
+                        cost = qty * float(stock.price_per_kg)
+                        total_used += qty
+
+                        # Feed usage record
+                        FeedUsage.objects.create(
+                            farmer=request.user,
+                            feed_stock=stock,
+                            animal=animal,
+                            quantity_kg=qty,
+                            cost=cost,
+                        )
+                        # আজকের diary record update, না থাকলে create
+                        from datetime import date as _date
+                        today = _date.today()
+                        diary, created = DailyFarmDiary.objects.get_or_create(
+                            farmer=request.user,
+                            animal=animal,
+                            date=today,
+                            defaults={'feed_cost': cost}
+                        )
+                        if not created:
+                            diary.feed_cost = float(diary.feed_cost) + cost
+                            diary.save()
+
+                # Stock থেকে মোট বাদ দাও
+                if total_used > 0:
+                    stock.remaining_kg = float(stock.remaining_kg) - total_used
+                    stock.save()
+
+            return redirect('feed_stock')
+
+        elif action == 'delete_stock':
+            stock_id = request.POST.get('stock_id')
+            FeedStock.objects.filter(id=stock_id, farmer=request.user).delete()
+            return redirect('feed_stock')
+
+    # Stock list
+    stocks = FeedStock.objects.filter(farmer=request.user).order_by('-purchase_date')
+    animals = Animal.objects.filter(owner=request.user)
+
+    # Today's usage
+    from datetime import date
+    today_usage = FeedUsage.objects.filter(
+        farmer=request.user, date=date.today()
+    ).select_related('feed_stock', 'animal')
+
+    # Summary
+    total_stock_value = sum(float(s.remaining_kg) * float(s.price_per_kg) for s in stocks)
+    low_stock = [s for s in stocks if float(s.remaining_kg) <= float(s.quantity_kg) * 0.2 and float(s.remaining_kg) > 0]
+
+    return render(request, 'dashboards/feed_stock.html', {
+        'stocks': stocks,
+        'animals': animals,
+        'today_usage': today_usage,
+        'total_stock_value': total_stock_value,
+        'low_stock': low_stock,
+    })
 
 # --- AgroTrack/Diary ---
 @login_required
