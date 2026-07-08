@@ -19,17 +19,18 @@
             height: 100%;
             margin: 0;
             font-family: 'Hind Siliguri', sans-serif;
-            background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), 
-                              url('https://images.unsplash.com/photo-1500595046743-cd271d694d30?q=80&w=2070&auto=format&fit=crop'); 
+            background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
+                              url('https://images.unsplash.com/photo-1500595046743-cd271d694d30?q=80&w=2070&auto=format&fit=crop');
             background-size: cover;
             background-position: center;
             background-attachment: fixed;
             display: flex;
             align-items: center;
             justify-content: center;
+            min-height: 100vh;
+            padding: 30px 15px;
         }
 
-        /* রেজিস্ট্রেশন কার্ড */
         .register-card {
             background: var(--glass-bg);
             backdrop-filter: blur(15px);
@@ -42,7 +43,6 @@
             max-width: 480px;
         }
 
-        /* ইনপুট ফিল্ড স্টাইল */
         .register-card input:not([type="radio"]) {
             width: 100% !important;
             background: rgba(255, 255, 255, 0.95) !important;
@@ -51,9 +51,14 @@
             border: none !important;
             margin-top: 5px;
             color: #333 !important;
+            font-family: 'Hind Siliguri', sans-serif;
         }
 
-        /* রোল বক্স (Farmer/Doctor) */
+        .register-card input:focus {
+            outline: none !important;
+            box-shadow: 0 0 0 3px rgba(56, 239, 125, 0.3) !important;
+        }
+
         .role-section {
             background: rgba(255, 255, 255, 0.1);
             border: 1px dashed rgba(255, 255, 255, 0.4);
@@ -67,7 +72,6 @@
             border-color: var(--accent-green);
         }
 
-        /* বাটন */
         .btn-register {
             background: var(--primary-green);
             color: white;
@@ -93,9 +97,7 @@
             font-weight: 700;
         }
 
-        .login-link:hover {
-            text-decoration: underline;
-        }
+        .login-link:hover { text-decoration: underline; }
 
         .form-label {
             font-size: 0.9rem;
@@ -104,10 +106,15 @@
             color: rgba(255,255,255,0.9);
         }
 
-        /* জ্যাঙ্গো এরর মেসেজ */
         .text-danger {
             font-size: 0.8rem;
             color: #ff8a8a !important;
+        }
+
+        /* placeholder বাংলা */
+        .register-card input::placeholder {
+            color: #999 !important;
+            font-family: 'Hind Siliguri', sans-serif;
         }
     </style>
 </head>
@@ -121,25 +128,45 @@
 
     <form method="POST">
         {% csrf_token %}
-        
-        {% for field in form %}
+
         <div class="mb-3">
-            <label class="form-label">{{ field.label }}</label>
-            {{ field }}
-            {% if field.errors %}
-                {% for error in field.errors %}
-                    <div class="text-danger mt-1"><i class="fas fa-exclamation-circle me-1"></i>{{ error }}</div>
-                {% endfor %}
+            <label class="form-label">ইউজারনেম</label>
+            <input type="text" name="username" class="form-control" placeholder="ইউজারনেম লিখুন" required>
+            {% if form.username.errors %}
+                <div class="text-danger mt-1">{{ form.username.errors.0 }}</div>
             {% endif %}
         </div>
-        {% endfor %}
+
+        <div class="mb-3">
+            <label class="form-label">ইমেইল</label>
+            <input type="email" name="email" class="form-control" placeholder="ইমেইল দিন (পাসওয়ার্ড reset এর জন্য)" required>
+            {% if form.email.errors %}
+                <div class="text-danger mt-1">{{ form.email.errors.0 }}</div>
+            {% endif %}
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">পাসওয়ার্ড</label>
+            <input type="password" name="password1" class="form-control" placeholder="যেকোনো পাসওয়ার্ড দিন" required>
+            {% if form.password1.errors %}
+                <div class="text-danger mt-1">{{ form.password1.errors.0 }}</div>
+            {% endif %}
+        </div>
+
+        <div class="mb-4">
+            <label class="form-label">পাসওয়ার্ড নিশ্চিত করুন</label>
+            <input type="password" name="password2" class="form-control" placeholder="আবার পাসওয়ার্ড লিখুন" required>
+            {% if form.password2.errors %}
+                <div class="text-danger mt-1">{{ form.password2.errors.0 }}</div>
+            {% endif %}
+        </div>
 
         <button type="submit" class="btn btn-register shadow">অ্যাকাউন্ট তৈরি করুন</button>
     </form>
-    
+
     <div class="text-center mt-4">
         <p class="mb-0" style="color: rgba(255,255,255,0.7);">
-            আগে থেকেই অ্যাকাউন্ট আছে? 
+            আগে থেকেই অ্যাকাউন্ট আছে?
             <a href="{% url 'login' %}" class="login-link">লগইন করুন</a>
         </p>
     </div>
@@ -148,3 +175,4 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
+

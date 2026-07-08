@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f1f5f9; margin: 0; padding: 30px 0; }
+        .container { max-width: 480px; margin: 0 auto; background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 8px 30px rgba(0,0,0,0.1); }
+        .header { background: linear-gradient(135deg, #10b981, #059669); padding: 36px 40px; text-align: center; }
+        .header h1 { color: white; margin: 0; font-size: 1.5rem; font-weight: 700; }
+        .header p { color: rgba(255,255,255,0.85); margin: 6px 0 0; font-size: 0.9rem; }
+        .body { padding: 36px 40px; }
+        .body p { color: #374151; font-size: 0.95rem; line-height: 1.7; margin: 0 0 16px; }
+        .btn { display: block; background: linear-gradient(135deg, #10b981, #059669); color: white !important; text-decoration: none; text-align: center; padding: 14px 32px; border-radius: 12px; font-weight: 700; font-size: 1rem; margin: 28px 0; }
+        .note { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 14px 16px; font-size: 0.82rem; color: #166534; margin-top: 20px; }
+        .link-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 16px; font-size: 0.78rem; color: #64748b; word-break: break-all; margin-top: 12px; }
+        .footer { text-align: center; padding: 20px 40px; border-top: 1px solid #f1f5f9; color: #94a3b8; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🐄 Livestock Pro</h1>
+            <p>পাসওয়ার্ড Reset Request</p>
+        </div>
+        <div class="body">
+            <p>আসসালামু আলাইকুম <strong>{{ user.get_full_name|default:user.username }}</strong>,</p>
+            <p>আপনার Livestock Pro অ্যাকাউন্টের পাসওয়ার্ড reset করার জন্য একটি request পাওয়া গেছে।</p>
+            <p>নিচের বাটনে click করে নতুন পাসওয়ার্ড দিন:</p>
+
+            <a href="{{ protocol }}://{{ domain }}{% url 'password_reset_confirm' uidb64=uid token=token %}" class="btn">
+                🔑 নতুন পাসওয়ার্ড দিন
+            </a>
+
+            <div class="note">
+                ⏰ এই link <strong>১ ঘণ্টা</strong> পর্যন্ত valid। তারপর আবার request করতে হবে।
+            </div>
+
+            <p style="margin-top:20px; font-size:0.85rem; color:#64748b;">যদি আপনি এই request করেননি, তাহলে এই email ignore করুন। আপনার account নিরাপদ আছে।</p>
+
+            <p style="font-size:0.8rem; color:#94a3b8;">Link কাজ না করলে নিচের URL টি copy করে browser এ paste করুন:</p>
+            <div class="link-box">
+                {{ protocol }}://{{ domain }}{% url 'password_reset_confirm' uidb64=uid token=token %}
+            </div>
+        </div>
+        <div class="footer">
+            &copy; 2025 Livestock Pro &mdash; স্মার্ট ডেইরি ফার্ম ম্যানেজমেন্ট
+        </div>
+    </div>
+</body>
+</html>
+

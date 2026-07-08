@@ -24,8 +24,8 @@
         }
 
         #home {
-            background-image: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45)), 
-                              url('https://images.unsplash.com/photo-1500595046743-cd271d694d30?q=80&w=2070&auto=format&fit=crop'); 
+            background-image: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45)),
+                              url('https://images.unsplash.com/photo-1500595046743-cd271d694d30?q=80&w=2070&auto=format&fit=crop');
             background-size: cover;
             background-position: center;
             height: 100vh;
@@ -75,6 +75,28 @@
         .btn-login:hover {
             background: #1e3d1a;
             transform: translateY(-2px);
+        }
+
+        /* ✅ Forgot password link */
+        .forgot-link {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.85rem;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+        .forgot-link:hover {
+            color: var(--accent-green);
+        }
+
+        /* Error messages */
+        .error-alert {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: #fca5a5;
+            font-size: 0.88rem;
+            margin-bottom: 16px;
         }
 
         .page-section {
@@ -145,21 +167,37 @@
                 <div class="col-lg-4 offset-lg-1">
                     <div class="login-card">
                         <h2 class="text-center mb-4 fw-bold">লগইন করুন</h2>
+
+                        {% if form.errors %}
+                        <div class="error-alert">
+                            <i class="fas fa-exclamation-circle me-2"></i>
+                            ইউজারনেম বা পাসওয়ার্ড সঠিক নয়। আবার চেষ্টা করুন।
+                        </div>
+                        {% endif %}
+
                         <form method="POST">
                             {% csrf_token %}
                             <div class="mb-3">
                                 <label class="form-label fw-bold">ইউজারনেম / আইডি</label>
                                 {{ form.username }}
                             </div>
-                            <div class="mb-3">
+                            <div class="mb-2">
                                 <label class="form-label fw-bold">পাসওয়ার্ড</label>
                                 {{ form.password }}
                             </div>
+
+                            <!-- ✅ Forgot Password Link -->
+                            <div class="text-end mb-1">
+                                <a href="{% url 'password_reset' %}" class="forgot-link">
+                                    <i class="fas fa-lock me-1"></i>পাসওয়ার্ড ভুলে গেছেন?
+                                </a>
+                            </div>
+
                             <button type="submit" class="btn btn-login">লগইন করুন</button>
                         </form>
                         <div class="text-center mt-4">
                             <p style="color: rgba(255,255,255,0.8); font-size: 0.95rem;">
-                                আপনার কি অ্যাকাউন্ট নেই? 
+                                আপনার কি অ্যাকাউন্ট নেই?
                                 <a href="{% url 'register' %}" style="color: var(--accent-green); text-decoration: none; font-weight: 700; border-bottom: 1px dashed var(--accent-green);">রেজিস্ট্রেশন করুন</a>
                             </p>
                         </div>
@@ -170,12 +208,12 @@
     </div>
 
     <section id="about" class="page-section">
-        <div class="container text-start"> 
+        <div class="container text-start">
             <div class="row align-items-center">
                 <div class="col-lg-7">
                     <h2 class="section-title text-start">আমাদের সম্পর্কে</h2>
                     <p class="lead text-muted mt-3" style="line-height: 1.8;">
-                        DairyFarm হলো একটি আধুনিক দুগ্ধ খামার ব্যবস্থাপনা সিস্টেম। আমাদের মূল লক্ষ্য হলো খামারিদের তাদের পশুদের স্বাস্থ্য, উৎপাদনশীলতা এবং সামগ্রিক খামার পরিচালনাকে আরও সহজ এবং দক্ষ করতে সাহায্য করা। আমরা বিশ্বাস করি সঠিক প্রযুক্তি এবং বিশেষজ্ঞের পরামর্শে প্রতিটি খামারকে লাভজনক করা সম্ভব।
+                        DairyFarm হলো একটি আধুনিক দুগ্ধ খামার ব্যবস্থাপনা সিস্টেম। আমাদের মূল লক্ষ্য হলো খামারিদের তাদের পশুদের স্বাস্থ্য, উৎপাদনশীলতা এবং সামগ্রিক খামার পরিচালনাকে আরও সহজ এবং দক্ষ করতে সাহায্য করা।
                     </p>
                 </div>
                 <div class="col-lg-5 text-center">
@@ -241,3 +279,4 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
+

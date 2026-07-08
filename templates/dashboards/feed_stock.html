@@ -152,12 +152,81 @@
                 </div>
             </div>
             <div class="col-6 col-lg-3">
-                <div class="stat-card">
+                <div class="stat-card" onclick="document.getElementById('usageHistoryModal').style.display='flex'"
+                     style="cursor:pointer; transition:0.2s;" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform='translateY(0)'">
                     <div class="stat-icon" style="background:#f0f9ff;"><i class="fas fa-calendar-day" style="color:#0284c7;"></i></div>
                     <div>
                         <div class="stat-label">আজকের ব্যবহার</div>
                         <div class="stat-value" style="color:#0284c7;">{{ today_usage|length }}টি</div>
+                        <div style="font-size:0.7rem; color:#94a3b8; margin-top:2px;">ক্লিক করে ইতিহাস দেখুন</div>
                     </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══ Date-wise Usage History Modal ══ -->
+        <div id="usageHistoryModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center; padding:20px;" onclick="if(event.target===this)this.style.display='none'">
+            <div style="background:white; border-radius:20px; width:100%; max-width:600px; max-height:80vh; display:flex; flex-direction:column; box-shadow:0 20px 60px rgba(0,0,0,0.2);">
+                <!-- Modal Header -->
+                <div style="padding:20px 24px; border-bottom:1px solid #f1f5f9; display:flex; justify-content:space-between; align-items:center; flex-shrink:0;">
+                    <div>
+                        <h5 style="margin:0; font-weight:700; color:#1e293b;">তারিখভিত্তিক খাবার ব্যবহার</h5>
+                        <p style="margin:4px 0 0; font-size:0.8rem; color:#94a3b8;">কোন তারিখে কোন পশুকে কী খাবার দেওয়া হয়েছে</p>
+                    </div>
+                    <button onclick="document.getElementById('usageHistoryModal').style.display='none'"
+                            style="border:none; background:#f1f5f9; border-radius:50%; width:36px; height:36px; cursor:pointer; font-size:1.1rem; color:#64748b; display:flex; align-items:center; justify-content:center;">✕</button>
+                </div>
+
+                <!-- Modal Body — scrollable -->
+                <div style="overflow-y:auto; padding:20px 24px; flex:1;">
+                    {% if usage_by_date %}
+                        {% for date_str, day in usage_by_date.items %}
+                        <div style="margin-bottom:20px;">
+                            <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+                                <div style="background:linear-gradient(135deg,#6366f1,#8b5cf6); color:white; border-radius:10px; padding:6px 14px; font-size:0.82rem; font-weight:700;">
+                                    <i class="fas fa-calendar me-1"></i>{{ date_str }}
+                                </div>
+                                <div style="flex:1; height:1px; background:#e2e8f0;"></div>
+                                <div style="font-size:0.75rem; color:#94a3b8;">{{ day.records|length }}টি রেকর্ড</div>
+                            </div>
+
+                            {% for r in day.records %}
+                            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px 16px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
+                                <div style="display:flex; align-items:center; gap:12px;">
+                                    <div style="width:36px; height:36px; background:#ecfdf5; border-radius:10px; display:flex; align-items:center; justify-content:center;">
+                                        <i class="fas fa-paw" style="color:#10b981; font-size:0.85rem;"></i>
+                                    </div>
+                                    <div>
+                                        <div style="font-weight:700; color:#1e293b; font-size:0.9rem;">{{ r.animal }}</div>
+                                        <div style="font-size:0.75rem; color:#64748b; margin-top:2px;">
+                                            <i class="fas fa-seedling me-1" style="color:#10b981;"></i>{{ r.feed }}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div style="text-align:right;">
+                                    <div style="font-weight:700; color:#0284c7; font-size:0.95rem;">{{ r.qty }}kg</div>
+                                    <div style="font-size:0.78rem; color:#10b981; font-weight:600; margin-top:2px;">৳{{ r.cost }}</div>
+                                </div>
+                            </div>
+                            {% endfor %}
+
+                            <!-- Daily total — Python থেকে calculated -->
+                            <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:8px 16px; display:flex; justify-content:flex-end; gap:20px; font-size:0.82rem;">
+                                <span style="color:#166534; font-weight:600;">
+                                    <i class="fas fa-box me-1"></i>মোট: {{ day.total_qty }}kg
+                                </span>
+                                <span style="color:#166534; font-weight:700;">
+                                    মোট খরচ: ৳{{ day.total_cost }}
+                                </span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div style="text-align:center; padding:40px 20px; color:#94a3b8;">
+                            <i class="fas fa-clipboard-list" style="font-size:3rem; margin-bottom:16px; display:block; opacity:0.3;"></i>
+                            <p style="font-size:0.95rem;">এখনো কোনো feed ব্যবহারের রেকর্ড নেই</p>
+                        </div>
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -177,7 +246,7 @@
                                 <div style="flex:1;">
                                     <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
                                         <span style="font-weight:700;font-size:0.95rem;">{{ stock.feed_name }}</span>
-                                        {% if stock.remaining_kg == 0 %}
+                                        {% if stock.remaining_kg <= 0 %}
                                         <span class="tag tag-red"><i class="fas fa-times-circle" style="font-size:0.65rem;"></i> শেষ</span>
                                         {% elif stock in low_stock %}
                                         <span class="tag tag-red"><i class="fas fa-exclamation-circle" style="font-size:0.65rem;"></i> কম</span>
@@ -192,13 +261,15 @@
                                     </div>
                                     <div class="d-flex align-items-center gap-2">
                                         <div class="progress-wrap" style="flex:1;">
-                                            <div class="progress-fill" style="width:{{ stock.used_percent }}%;background:{% if stock.used_percent > 80 %}#ef4444{% elif stock.used_percent > 50 %}#f59e0b{% else %}#10b981{% endif %};"></div>
+                                            <div class="progress-fill" style="width:{% if stock.used_percent > 100 %}100{% else %}{{ stock.used_percent }}{% endif %}%;background:{% if stock.remaining_kg <= 0 %}#ef4444{% elif stock.used_percent > 50 %}#f59e0b{% else %}#10b981{% endif %};"></div>
                                         </div>
-                                        <span style="font-size:0.75rem;color:#475569;font-weight:600;white-space:nowrap;">{{ stock.remaining_kg }}kg বাকি</span>
+                                        <span style="font-size:0.75rem;color:#475569;font-weight:600;white-space:nowrap;">
+                                            {% if stock.remaining_kg > 0 %}{{ stock.remaining_kg }}kg বাকি{% else %}0kg বাকি{% endif %}
+                                        </span>
                                     </div>
                                     <div style="font-size:0.72rem;color:#94a3b8;margin-top:2px;">
                                         ব্যবহার: {{ stock.used_kg|floatformat:0 }}kg / {{ stock.quantity_kg }}kg
-                                        &nbsp;·&nbsp; বাকি মূল্য ≈ <strong style="color:#0f172a;">৳{% widthratio stock.remaining_kg 1 stock.price_per_kg %}</strong>
+                                        &nbsp;·&nbsp; বাকি মূল্য ≈ <strong style="color:#0f172a;">৳{% if stock.remaining_kg > 0 %}{% widthratio stock.remaining_kg 1 stock.price_per_kg %}{% else %}0{% endif %}</strong>
                                     </div>
                                 </div>
                                 <div class="d-flex gap-2 ms-3 flex-shrink-0">
@@ -255,7 +326,7 @@
                             </div>
                             <div style="text-align:right;">
                                 <div style="font-weight:700;color:#0f172a;font-size:0.9rem;">{{ usage.quantity_kg }}kg</div>
-                                <div style="font-size:0.75rem;color:#10b981;font-weight:600;">৳{{ usage.cost|floatformat:0 }}</div>
+                                <div style="font-size:0.75rem;color:#10b981;font-weight:600;">৳{{ usage.cost|floatformat:-2 }}</div>
                             </div>
                         </div>
                         {% endfor %}
@@ -308,11 +379,11 @@
                     </div>
                     <div class="col-md-6">
                         <label class="form-label small fw-bold">পরিমাণ (কেজি)</label>
-                        <input type="number" name="quantity_kg" id="buyQty" class="form-control" placeholder="যেমন: 50" step="1" min="1" required oninput="calcTotal()">
+                        <input type="number" name="quantity_kg" id="buyQty" class="form-control" placeholder="যেমন: 50.5" step="0.01" min="0.01" required oninput="calcTotal()">
                     </div>
                     <div class="col-md-6">
                         <label class="form-label small fw-bold">প্রতি কেজি দাম (৳)</label>
-                        <input type="number" name="price_per_kg" id="buyPrice" class="form-control" placeholder="যেমন: 45" step="1" min="1" required oninput="calcTotal()">
+                        <input type="number" name="price_per_kg" id="buyPrice" class="form-control" placeholder="যেমন: 45.50" step="0.01" min="0.01" required oninput="calcTotal()">
                     </div>
                     <div class="col-12">
                         <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;">
@@ -383,7 +454,7 @@
                         data-stockid="{{ stock.id }}"
                         data-animalid="{{ animal.id }}"
                         placeholder="০"
-                        step="1" min="0" max="{{ stock.remaining_kg }}">
+                        step="0.01" min="0" max="{{ stock.remaining_kg }}">
                     <span style="font-size:0.8rem;color:#64748b;white-space:nowrap;">কেজি</span>
                     <span class="cost-lbl-{{ stock.id }}-{{ animal.id }}" style="font-size:0.82rem;font-weight:600;color:#10b981;width:56px;text-align:right;white-space:nowrap;">৳০</span>
                 </div>
@@ -417,35 +488,36 @@
 <script>
 // Buy modal total
 function calcTotal() {
-    const qty   = parseInt(document.getElementById('buyQty').value)   || 0;
-    const price = parseInt(document.getElementById('buyPrice').value) || 0;
-    document.getElementById('totalCostDisplay').textContent = '৳' + (qty * price).toLocaleString();
+    const qty   = parseFloat(document.getElementById('buyQty').value)   || 0;
+    const price = parseFloat(document.getElementById('buyPrice').value) || 0;
+    document.getElementById('totalCostDisplay').textContent = '৳' + (qty * price).toFixed(2).replace(/\.00$/, '').toLocaleString();
 }
 
 // Use modal live calculation
 document.addEventListener('input', function(e) {
     if (!e.target.classList.contains('form-control') || !e.target.dataset.stockid) return;
     const stockId   = e.target.dataset.stockid;
-    const price     = parseInt(e.target.dataset.price) || 0;
+    const price     = parseFloat(e.target.dataset.price) || 0;
     const animalId  = e.target.dataset.animalid;
-    const qty       = parseInt(e.target.value) || 0;
+    const qty       = parseFloat(e.target.value) || 0;
 
     // Individual cost label
     const lbl = document.querySelector(`.cost-lbl-${stockId}-${animalId}`);
-    if (lbl) lbl.textContent = '৳' + (qty * price).toLocaleString();
+    if (lbl) lbl.textContent = '৳' + (qty * price).toFixed(2).replace(/\.00$/, '');
 
     // Totals
     let totalQty = 0, totalCost = 0;
     document.querySelectorAll(`.use-qty-${stockId}`).forEach(inp => {
-        const q = parseInt(inp.value) || 0;
+        const q = parseFloat(inp.value) || 0;
         totalQty  += q;
         totalCost += q * price;
     });
     const tq = document.getElementById('totQty'  + stockId);
     const tc = document.getElementById('totCost' + stockId);
-    if (tq) tq.textContent = totalQty;
-    if (tc) tc.textContent = totalCost.toLocaleString();
+    if (tq) tq.textContent = parseFloat(totalQty.toFixed(2));
+    if (tc) tc.textContent = parseFloat(totalCost.toFixed(2)).toLocaleString();
 });
 </script>
 </body>
 </html>
+

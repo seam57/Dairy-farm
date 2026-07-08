@@ -8,7 +8,7 @@ load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# নিরাপত্তা: Render-এ পরিবেশ চলক থেকে সিক্রেট কি নেওয়া
+# নিরাপত্তা: Render-এ পরিবেশ চলক থেকে সিক্রেট কি নেওয়া
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'django-insecure-default-key-change-this')
 
 # Render-এ DEBUG False রাখা নিরাপদ
@@ -34,7 +34,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
-    'whitenoise.middleware.WhiteNoiseMiddleware', # অবশ্যই SecurityMiddleware এর নিচে থাকবে
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -48,7 +48,7 @@ ROOT_URLCONF = 'livestock_project.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [os.path.join(BASE_DIR, 'templates')], 
+        'DIRS': [os.path.join(BASE_DIR, 'templates')],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -88,13 +88,10 @@ USE_TZ = True
 STATIC_URL = '/static/'
 STATIC_ROOT = os.path.join(BASE_DIR, "staticfiles")
 
-# এটি খুব গুরুত্বপূর্ণ: যদি আপনার প্রজেক্টে 'static' ফোল্ডারটি না থাকে, তবে এরর দিবে। 
-# তাই চেক করে নিচ্ছি ফোল্ডারটি আছে কি না।
 STATICFILES_DIRS = []
 if os.path.exists(os.path.join(BASE_DIR, "static")):
     STATICFILES_DIRS.append(os.path.join(BASE_DIR, "static"))
 
-# স্ট্যাটিক ফাইল স্টোরেজ (WhiteNoise)
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
 MEDIA_URL = '/media/'
@@ -105,3 +102,18 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 LOGIN_URL = 'login'
 LOGOUT_REDIRECT_URL = 'login'
 LOGIN_REDIRECT_URL = 'farmer_dashboard'
+
+# ========================================
+# EMAIL CONFIGURATION (Password Reset)
+# ========================================
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+DEFAULT_FROM_EMAIL = os.environ.get('EMAIL_HOST_USER', 'noreply@livestockpro.com')
+
+# Password Reset — ১ ঘণ্টা পর link expire
+PASSWORD_RESET_TIMEOUT = 3600
+

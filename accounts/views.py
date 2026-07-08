@@ -201,6 +201,11 @@ def farmer_dashboard(request):
             animal__tag_id__iexact=search_query
         ).order_by('-date')
 
+    # সব animal এর vaccination history
+    all_vax_history = VaccinationRecord.objects.filter(
+        animal__owner=request.user
+    ).select_related('animal').order_by('animal__tag_id', '-date')
+
     vaccinated_count   = animals.filter(last_vaccination_date__isnull=False).count()
     unvaccinated_count = animals.filter(last_vaccination_date__isnull=True).count()
     total_diary_records = DailyFarmDiary.objects.filter(farmer=request.user).count()
@@ -213,6 +218,7 @@ def farmer_dashboard(request):
         'animals': animals,
         'outbreak_alert': outbreak_alert,
         'vaccination_history_list': vaccination_history_list,
+        'all_vax_history': all_vax_history,
         'search_query': search_query,
         'vaccinated_count': vaccinated_count,
         'unvaccinated_count': unvaccinated_count,
@@ -327,7 +333,7 @@ def feed_stock_view(request):
                         cost = qty * float(stock.price_per_kg)
                         total_used += qty
 
-                        # Feed usage record
+                        # Feed usage record (model.save() এ automatically stock থেকে বাদ হবে)
                         FeedUsage.objects.create(
                             farmer=request.user,
                             feed_stock=stock,
@@ -348,10 +354,7 @@ def feed_stock_view(request):
                             diary.feed_cost = float(diary.feed_cost) + cost
                             diary.save()
 
-                # Stock থেকে মোট বাদ দাও
-                if total_used > 0:
-                    stock.remaining_kg = float(stock.remaining_kg) - total_used
-                    stock.save()
+                # ❌ এখানে আর stock বাদ দেওয়া লাগবে না — model.save() তে হয়ে গেছে
 
             return redirect('feed_stock')
 
@@ -366,9 +369,29 @@ def feed_stock_view(request):
 
     # Today's usage
     from datetime import date
+    from collections import defaultdict
     today_usage = FeedUsage.objects.filter(
         farmer=request.user, date=date.today()
     ).select_related('feed_stock', 'animal')
+
+    # Date-wise all usage — modal এর জন্য
+    all_usage = FeedUsage.objects.filter(
+        farmer=request.user
+    ).select_related('feed_stock', 'animal').order_by('-date')
+
+    # Group by date with totals
+    usage_by_date = defaultdict(lambda: {'records': [], 'total_qty': 0, 'total_cost': 0})
+    for u in all_usage:
+        key = u.date.strftime("%d %b %Y")
+        usage_by_date[key]['records'].append({
+            'animal': u.animal.tag_id if u.animal else 'জেনারেল',
+            'feed': u.feed_stock.feed_name,
+            'qty': float(u.quantity_kg),
+            'cost': float(u.cost),
+        })
+        usage_by_date[key]['total_qty'] += float(u.quantity_kg)
+        usage_by_date[key]['total_cost'] += float(u.cost)
+    usage_by_date = dict(usage_by_date)
 
     # Summary
     total_stock_value = sum(float(s.remaining_kg) * float(s.price_per_kg) for s in stocks)
@@ -380,6 +403,7 @@ def feed_stock_view(request):
         'today_usage': today_usage,
         'total_stock_value': total_stock_value,
         'low_stock': low_stock,
+        'usage_by_date': usage_by_date,
     })
 
 # --- AgroTrack/Diary ---
@@ -995,3 +1019,4 @@ def profile_view(request):
         profile.save()
         return redirect('/profile/?saved=1')
     return render(request, 'accounts/profile.html', {'profile': profile})
+

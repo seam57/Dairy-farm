@@ -154,40 +154,60 @@
             </div>
             <div class="col-6 col-lg-3">
                 <div class="stat-card">
-                    <div class="stat-icon" style="background:#fefce8;">📒</div>
+                    <div class="stat-icon" style="background:#f0fdf4;">🐾</div>
                     <div>
-                        <div class="stat-label">ডায়েরি রেকর্ড</div>
-                        <div class="stat-value" style="color:#d97706;">{{ total_diary_records }}</div>
-                        <div class="stat-sub">মোট এন্ট্রি</div>
+                        <div class="stat-label">খামারের পশু</div>
+                        <div class="stat-value" style="color:#059669;">{{ animals|length }}</div>
+                        <div class="stat-sub">মোট পশুর সংখ্যা</div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- ── Quick Links ── -->
+        <!-- ── Quick Links — Stylish ── -->
         <div class="row g-3 mb-4">
             <div class="col-6 col-lg-3">
-                <a href="{% url 'daily_diary' %}" class="quick-link">
-                    <div class="quick-link-icon" style="background:#f0fdf4;"><i class="fas fa-chart-pie" style="color:#10b981;"></i></div>
-                    <div><div style="font-weight:700;font-size:0.88rem;">AgroTrack</div><div style="font-size:0.75rem;color:#64748b;">আয়-ব্যয় হিসাব</div></div>
+                <a href="{% url 'daily_diary' %}" style="text-decoration:none;display:block;">
+                    <div style="background:linear-gradient(135deg,#10b981,#059669);border-radius:18px;padding:20px;color:white;transition:0.25s;box-shadow:0 4px 16px rgba(16,185,129,0.25);" onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='0 8px 24px rgba(16,185,129,0.35)'" onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 4px 16px rgba(16,185,129,0.25)'">
+                        <div style="width:40px;height:40px;background:rgba(255,255,255,0.2);border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;">
+                            <i class="fas fa-chart-pie" style="font-size:1.1rem;"></i>
+                        </div>
+                        <div style="font-weight:700;font-size:0.95rem;margin-bottom:3px;">AgroTrack</div>
+                        <div style="font-size:0.75rem;opacity:0.85;">আয়-ব্যয় হিসাব</div>
+                    </div>
                 </a>
             </div>
             <div class="col-6 col-lg-3">
-                <a href="{% url 'farm_ai_doctor' %}" class="quick-link">
-                    <div class="quick-link-icon" style="background:#f0fdf4;"><i class="fas fa-robot" style="color:#10b981;"></i></div>
-                    <div><div style="font-weight:700;font-size:0.88rem;">AI ডাক্তার</div><div style="font-size:0.75rem;color:#64748b;">রোগ নির্ণয়</div></div>
+                <a href="{% url 'farm_ai_doctor' %}" style="text-decoration:none;display:block;">
+                    <div style="background:linear-gradient(135deg,#6366f1,#4f46e5);border-radius:18px;padding:20px;color:white;transition:0.25s;box-shadow:0 4px 16px rgba(99,102,241,0.25);" onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='0 8px 24px rgba(99,102,241,0.35)'" onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 4px 16px rgba(99,102,241,0.25)'">
+                        <div style="width:40px;height:40px;background:rgba(255,255,255,0.2);border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;">
+                            <i class="fas fa-robot" style="font-size:1.1rem;"></i>
+                        </div>
+                        <div style="font-weight:700;font-size:0.95rem;margin-bottom:3px;">AI ডাক্তার</div>
+                        <div style="font-size:0.75rem;opacity:0.85;">রোগ নির্ণয়</div>
+                    </div>
                 </a>
             </div>
             <div class="col-6 col-lg-3">
-                <a href="{% url 'animal_analysis' %}" class="quick-link">
-                    <div class="quick-link-icon" style="background:#faf5ff;"><i class="fas fa-microscope" style="color:#7c3aed;"></i></div>
-                    <div><div style="font-weight:700;font-size:0.88rem;">পশু বিশ্লেষণ</div><div style="font-size:0.75rem;color:#64748b;">AI analysis</div></div>
+                <a href="{% url 'animal_analysis' %}" style="text-decoration:none;display:block;">
+                    <div style="background:linear-gradient(135deg,#7c3aed,#6d28d9);border-radius:18px;padding:20px;color:white;transition:0.25s;box-shadow:0 4px 16px rgba(124,58,237,0.25);" onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='0 8px 24px rgba(124,58,237,0.35)'" onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 4px 16px rgba(124,58,237,0.25)'">
+                        <div style="width:40px;height:40px;background:rgba(255,255,255,0.2);border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;">
+                            <i class="fas fa-microscope" style="font-size:1.1rem;"></i>
+                        </div>
+                        <div style="font-weight:700;font-size:0.95rem;margin-bottom:3px;">পশু বিশ্লেষণ</div>
+                        <div style="font-size:0.75rem;opacity:0.85;">AI analysis</div>
+                    </div>
                 </a>
             </div>
             <div class="col-6 col-lg-3">
-                <a href="{% url 'ai_prediction' %}" class="quick-link">
-                    <div class="quick-link-icon" style="background:#fffbeb;"><i class="fas fa-chart-line" style="color:#f59e0b;"></i></div>
-                    <div><div style="font-weight:700;font-size:0.88rem;">AI পূর্বাভাস</div><div style="font-size:0.75rem;color:#64748b;">লাভ-ক্ষতি পূর্বাভাস</div></div>
+                <a href="{% url 'ai_prediction' %}" style="text-decoration:none;display:block;">
+                    <div style="background:linear-gradient(135deg,#f59e0b,#d97706);border-radius:18px;padding:20px;color:white;transition:0.25s;box-shadow:0 4px 16px rgba(245,158,11,0.25);" onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='0 8px 24px rgba(245,158,11,0.35)'" onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 4px 16px rgba(245,158,11,0.25)'">
+                        <div style="width:40px;height:40px;background:rgba(255,255,255,0.2);border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;">
+                            <i class="fas fa-chart-line" style="font-size:1.1rem;"></i>
+                        </div>
+                        <div style="font-weight:700;font-size:0.95rem;margin-bottom:3px;">AI পূর্বাভাস</div>
+                        <div style="font-size:0.75rem;opacity:0.85;">লাভ-ক্ষতি পূর্বাভাস</div>
+                    </div>
                 </a>
             </div>
         </div>
@@ -286,28 +306,101 @@
         </div>
 
         <!-- ── Vaccine Search ── -->
+        <!-- ══ ভ্যাকসিনেশন ইতিহাস ══ -->
         <div class="search-card mb-4">
             <div class="d-flex align-items-center mb-3">
-                <div style="width:36px;height:36px;background:#f0fdf4;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-right:12px;"><i class="fas fa-search" style="color:#10b981;font-size:0.9rem;"></i></div>
-                <h6 class="section-title">ভ্যাকসিনেশন ইতিহাস খুঁজুন</h6>
+                <div style="width:36px;height:36px;background:#f0fdf4;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-right:12px;">
+                    <i class="fas fa-syringe" style="color:#10b981;font-size:0.9rem;"></i>
+                </div>
+                <h6 class="section-title mb-0">ভ্যাকসিনেশন ইতিহাস</h6>
             </div>
-            <form method="GET" action="{% url 'farmer_dashboard' %}" class="d-flex gap-2">
-                <input type="text" name="search_id" value="{{ search_query }}" class="form-control" placeholder="ট্যাগ আইডি লিখুন..." style="max-width:280px;">
+
+            <!-- Search bar -->
+            <form method="GET" action="{% url 'farmer_dashboard' %}" class="d-flex gap-2 mb-4">
+                <input type="text" name="search_id" value="{{ search_query }}" class="form-control" placeholder="নির্দিষ্ট ট্যাগ আইডি দিয়ে খুঁজুন..." style="max-width:280px;">
                 <button type="submit" class="btn-add" style="padding:10px 20px;"><i class="fas fa-search me-1"></i>খুঁজুন</button>
                 {% if search_query %}<a href="{% url 'farmer_dashboard' %}" class="btn btn-light rounded-3" style="padding:10px 16px;font-size:0.87rem;">বাতিল</a>{% endif %}
             </form>
+
             {% if search_query %}
-            <div class="mt-3">
+            <!-- Search result -->
+            <div style="background:#f8fafc;border-radius:14px;padding:16px;margin-bottom:16px;border:1px solid #e2e8f0;">
+                <div style="font-size:0.82rem;color:#64748b;margin-bottom:12px;font-weight:600;">
+                    <i class="fas fa-tag me-1" style="color:#10b981;"></i>
+                    ট্যাগ <strong style="color:#1e293b;">{{ search_query }}</strong> — এর ভ্যাকসিন রেকর্ড
+                </div>
                 {% if vaccination_history_list %}
-                <div style="font-size:0.85rem;color:#64748b;margin-bottom:8px;">ট্যাগ <strong>{{ search_query }}</strong> — {{ vaccination_history_list|length }}টি রেকর্ড</div>
                 <div class="d-flex flex-wrap gap-2">
                     {% for record in vaccination_history_list %}
-                    <span class="vax-badge"><i class="fas fa-syringe me-1"></i>{{ record.date }}</span>
+                    <div style="background:white;border:1px solid #bbf7d0;border-radius:10px;padding:8px 14px;display:flex;align-items:center;gap:8px;">
+                        <div style="width:28px;height:28px;background:#dcfce7;border-radius:8px;display:flex;align-items:center;justify-content:center;">
+                            <i class="fas fa-syringe" style="color:#16a34a;font-size:0.7rem;"></i>
+                        </div>
+                        <div>
+                            <div style="font-size:0.82rem;font-weight:700;color:#1e293b;">{{ record.date }}</div>
+                            {% if record.vaccine_name %}
+                            <div style="font-size:0.7rem;color:#64748b;">{{ record.vaccine_name }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
                     {% endfor %}
                 </div>
                 {% else %}
-                <div style="color:#94a3b8;font-size:0.85rem;"><i class="fas fa-info-circle me-1"></i>"{{ search_query }}" এই ট্যাগের কোনো ভ্যাকসিন রেকর্ড নেই।</div>
+                <div style="color:#94a3b8;font-size:0.85rem;text-align:center;padding:16px 0;">
+                    <i class="fas fa-info-circle me-1"></i>"{{ search_query }}" এই ট্যাগের কোনো ভ্যাকসিন রেকর্ড নেই।
+                </div>
                 {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- সব animal এর history -->
+            {% if all_vax_history %}
+            <div style="font-size:0.78rem;color:#94a3b8;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:12px;">সকল প্রাণীর ইতিহাস</div>
+            <div class="row g-2">
+                {% for animal in animals %}
+                {% with records=all_vax_history|dictsortreversed:"date" %}
+                {% if animal.vaccinationrecord_set.exists %}
+                <div class="col-md-6 col-lg-4">
+                    <div style="background:white;border:1px solid #e2e8f0;border-radius:14px;padding:14px;height:100%;">
+                        <!-- Animal header -->
+                        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #f1f5f9;">
+                            <div style="width:34px;height:34px;background:{% if animal.category == 'cow' or animal.category == 'goat' %}#f0fdf4{% else %}#fef9c3{% endif %};border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;">
+                                {% if animal.category == 'cow' %}🐄{% elif animal.category == 'goat' %}🐐{% elif animal.category == 'chicken' %}🐔{% else %}🦆{% endif %}
+                            </div>
+                            <div>
+                                <div style="font-weight:700;color:#1e293b;font-size:0.9rem;">{{ animal.tag_id }}</div>
+                                <div style="font-size:0.72rem;color:#64748b;">{{ animal.get_category_display }} — {{ animal.breed|default:"—" }}</div>
+                            </div>
+                            <div style="margin-left:auto;">
+                                <span style="background:#dcfce7;color:#16a34a;font-size:0.65rem;font-weight:700;padding:3px 8px;border-radius:6px;">
+                                    {{ animal.vaccinationrecord_set.count }}টি
+                                </span>
+                            </div>
+                        </div>
+                        <!-- Records -->
+                        <div style="display:flex;flex-direction:column;gap:6px;max-height:140px;overflow-y:auto;">
+                            {% for rec in animal.vaccinationrecord_set.all|dictsortreversed:"date" %}
+                            <div style="display:flex;align-items:center;justify-content:space-between;background:#f8fafc;border-radius:8px;padding:6px 10px;">
+                                <div style="display:flex;align-items:center;gap:6px;">
+                                    <i class="fas fa-circle-dot" style="color:#10b981;font-size:0.5rem;"></i>
+                                    <span style="font-size:0.78rem;color:#1e293b;font-weight:600;">{{ rec.date }}</span>
+                                </div>
+                                {% if rec.vaccine_name %}
+                                <span style="font-size:0.7rem;color:#64748b;">{{ rec.vaccine_name }}</span>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                {% endwith %}
+                {% endfor %}
+            </div>
+            {% else %}
+            <div style="text-align:center;padding:30px;color:#94a3b8;">
+                <i class="fas fa-syringe" style="font-size:2.5rem;opacity:0.2;display:block;margin-bottom:12px;"></i>
+                এখনো কোনো ভ্যাকসিন রেকর্ড নেই
             </div>
             {% endif %}
         </div>
@@ -418,3 +511,4 @@ document.addEventListener('DOMContentLoaded', function() {
 </script>
 </body>
 </html>
+
