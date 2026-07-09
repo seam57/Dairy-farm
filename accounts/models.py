@@ -35,15 +35,23 @@ class FeedStock(models.Model):
         ('poultry_feed', 'মুরগির খাবার'),
         ('other', 'অন্যান্য'),
     ]
-    farmer       = models.ForeignKey(User, on_delete=models.CASCADE)
-    feed_type    = models.CharField(max_length=20, choices=FEED_TYPE_CHOICES, default='other')
-    feed_name    = models.CharField(max_length=100)
-    quantity_kg  = models.DecimalField(max_digits=8, decimal_places=2)        # মোট কেনা (কেজি)
-    price_per_kg = models.DecimalField(max_digits=8, decimal_places=2)        # প্রতি কেজি দাম
-    total_cost   = models.DecimalField(max_digits=10, decimal_places=2)       # মোট খরচ
-    remaining_kg = models.DecimalField(max_digits=8, decimal_places=2)        # বাকি আছে (কেজি)
-    purchase_date = models.DateField(auto_now_add=True)
-    note         = models.CharField(max_length=200, null=True, blank=True)
+    ANIMAL_TYPE_CHOICES = [
+        ('cow',  'গরু'),
+        ('goat', 'ছাগল'),
+        ('hen',  'মুরগি'),
+        ('duck', 'হাঁস'),
+        ('all',  'সব প্রাণী'),
+    ]
+    farmer           = models.ForeignKey(User, on_delete=models.CASCADE)
+    for_animal_type  = models.CharField(max_length=10, choices=ANIMAL_TYPE_CHOICES, default='all')  # নতুন field
+    feed_type        = models.CharField(max_length=20, choices=FEED_TYPE_CHOICES, default='other')
+    feed_name        = models.CharField(max_length=100)
+    quantity_kg      = models.DecimalField(max_digits=8, decimal_places=2)
+    price_per_kg     = models.DecimalField(max_digits=8, decimal_places=2)
+    total_cost       = models.DecimalField(max_digits=10, decimal_places=2)
+    remaining_kg     = models.DecimalField(max_digits=8, decimal_places=2)
+    purchase_date    = models.DateField(auto_now_add=True)
+    note             = models.CharField(max_length=200, null=True, blank=True)
 
     @property
     def used_kg(self):

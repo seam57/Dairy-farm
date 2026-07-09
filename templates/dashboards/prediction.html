@@ -217,7 +217,19 @@
   @media (max-width: 768px) {
     .stat-grid { grid-template-columns: 1fr; }
   }
-</style>
+        
+        
+        
+        
+        
+        
+        
+                .sidebar { background: #0f172a; min-height: 100vh; position: fixed; width: 240px; z-index: 1000; }
+        .nav-link { color: #94a3b8; padding: 11px 16px; border-radius: 10px; margin: 2px 8px; display: flex; align-items: center; font-weight: 500; text-decoration: none; transition: all 0.2s ease; font-size: 0.93rem; font-family: "Hind Siliguri", sans-serif; }
+        .nav-link i { width: 22px; font-size: 1rem; flex-shrink: 0; }
+        .nav-link:hover { color: #ffffff; background: rgba(255,255,255,0.08); transform: translateX(3px); }
+        .nav-link.active { background: #10b981; color: #ffffff; box-shadow: 0 4px 12px rgba(16,185,129,0.3); transform: none; }
+        </style>
 
 <!-- Loading overlay -->
 <div class="loading-overlay" id="loadingOverlay">
@@ -297,7 +309,7 @@
   <!-- Text -->
   <div style="position:relative; z-index:2;">
     <h2>AI আর্থিক পূর্বাভাস</h2>
-    
+    <p>আপনার real ফার্ম ডেটা বিশ্লেষণ করে Groq AI আগামী মাসের prediction দেবে</p>
   </div>
 
 </div>
@@ -327,7 +339,7 @@
     <h4>এখনো কোনো diary রেকর্ড নেই</h4>
     <p>AI prediction পেতে আগে AgroTrack Diary-তে কিছু আয়-ব্যয়ের তথ্য যোগ করুন।</p>
     <a href="{% url 'daily_diary' %}" class="btn btn-warning mt-2">
-      <i class="fas fa-plus me-2"></i>Diary-তে যোগ করুন
+      <i class="fas fa-plus"></i>Diary-তে যোগ করুন
     </a>
   </div>
 
@@ -372,4 +384,135 @@ function showLoading() {
   document.getElementById('loadingOverlay').classList.add('active');
 }
 </script>
+
+<!-- ══ শিক্ষামূলক ভিডিও ══ -->
+<div style="margin-top:40px;">
+
+  <!-- Section Header -->
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+    <div>
+      <h5 style="font-weight:700;color:#0f172a;margin:0;display:flex;align-items:center;gap:10px;">
+        <span style="width:38px;height:38px;background:linear-gradient(135deg,#ef4444,#dc2626);border-radius:10px;display:inline-flex;align-items:center;justify-content:center;">
+          <i class="fab fa-youtube" style="color:white;font-size:1rem;"></i>
+        </span>
+        পশুর রোগ ও চিকিৎসা — শিক্ষামূলক ভিডিও
+      </h5>
+      <p style="color:#64748b;font-size:0.85rem;margin:4px 0 0 48px;">বিনামূল্যে শিখুন — গরু, ছাগল, মুরগি, হাঁসের রোগ চেনার ও চিকিৎসার উপায়</p>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button onclick="slideVideos(-1)" style="width:36px;height:36px;border-radius:50%;border:1.5px solid #e2e8f0;background:white;cursor:pointer;font-size:0.9rem;color:#64748b;transition:0.2s;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='white'">‹</button>
+      <button onclick="slideVideos(1)"  style="width:36px;height:36px;border-radius:50%;border:1.5px solid #e2e8f0;background:white;cursor:pointer;font-size:0.9rem;color:#64748b;transition:0.2s;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='white'">›</button>
+    </div>
+  </div>
+
+  <!-- Video Carousel -->
+  <div style="position:relative;overflow:hidden;border-radius:16px;">
+    <div id="videoTrack" style="display:flex;gap:16px;transition:transform 0.4s cubic-bezier(0.25,0.46,0.45,0.94);">
+
+      {% for video in videos %}
+      <div style="min-width:280px;max-width:280px;background:white;border-radius:14px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.07);border:1px solid #e2e8f0;flex-shrink:0;">
+        <!-- YouTube Thumbnail -->
+        <div style="position:relative;cursor:pointer;" onclick="playVideo('{{ video.id }}', this)">
+          <img src="https://img.youtube.com/vi/{{ video.id }}/mqdefault.jpg"
+               alt="{{ video.title }}"
+               style="width:100%;height:160px;object-fit:cover;display:block;">
+          <!-- Play button overlay -->
+          <div style="position:absolute;inset:0;background:rgba(0,0,0,0.25);display:flex;align-items:center;justify-content:center;transition:0.2s;" onmouseover="this.style.background='rgba(0,0,0,0.4)'" onmouseout="this.style.background='rgba(0,0,0,0.25)'">
+            <div style="width:52px;height:52px;background:rgba(255,255,255,0.95);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,0.3);">
+              <i class="fab fa-youtube" style="color:#ef4444;font-size:1.5rem;"></i>
+            </div>
+          </div>
+          <!-- Animal type badge -->
+          <div style="position:absolute;top:8px;left:8px;background:{{ video.color }};color:white;border-radius:8px;padding:3px 10px;font-size:0.72rem;font-weight:700;">
+            {{ video.emoji }} {{ video.animal }}
+          </div>
+        </div>
+        <!-- Video info -->
+        <div style="padding:12px 14px;">
+          <div style="font-weight:700;font-size:0.88rem;color:#0f172a;line-height:1.4;margin-bottom:6px;">{{ video.title }}</div>
+          <div style="font-size:0.75rem;color:#64748b;display:flex;align-items:center;gap:6px;">
+            <i class="fas fa-tag" style="font-size:0.65rem;"></i>{{ video.topic }}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+
+    </div>
+  </div>
+
+  <!-- Dots indicator -->
+  <div id="videoDots" style="display:flex;justify-content:center;gap:6px;margin-top:16px;"></div>
+
+</div>
+
+<!-- Video Modal -->
+<div id="videoModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:9999;align-items:center;justify-content:center;padding:20px;" onclick="if(event.target===this)closeVideo()">
+  <div style="background:#000;border-radius:16px;overflow:hidden;width:100%;max-width:720px;box-shadow:0 20px 60px rgba(0,0,0,0.5);">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#111;">
+      <span id="modalTitle" style="color:white;font-size:0.9rem;font-weight:600;"></span>
+      <button onclick="closeVideo()" style="border:none;background:rgba(255,255,255,0.1);color:white;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:0.85rem;">✕ বন্ধ করুন</button>
+    </div>
+    <div style="position:relative;padding-bottom:56.25%;height:0;">
+      <iframe id="videoFrame" style="position:absolute;inset:0;width:100%;height:100%;border:none;" allowfullscreen allow="autoplay"></iframe>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Video data ──
+const videos = [
+  {% for video in videos %}
+  { id: '{{ video.id }}', title: '{{ video.title }}' },
+  {% endfor %}
+];
+
+let currentSlide = 0;
+const visibleCount = Math.floor((window.innerWidth - 280) / 296) || 2;
+
+// Build dots
+const dots = document.getElementById('videoDots');
+const totalSlides = Math.max(0, videos.length - visibleCount);
+for (let i = 0; i <= totalSlides; i++) {
+  const d = document.createElement('div');
+  d.style.cssText = `width:${i===0?'20px':'8px'};height:8px;border-radius:4px;background:${i===0?'#10b981':'#e2e8f0'};transition:all 0.3s;cursor:pointer;`;
+  d.onclick = () => goToSlide(i);
+  dots.appendChild(d);
+}
+
+function goToSlide(index) {
+  currentSlide = Math.max(0, Math.min(index, totalSlides));
+  document.getElementById('videoTrack').style.transform = `translateX(-${currentSlide * 296}px)`;
+  // Update dots
+  [...dots.children].forEach((d, i) => {
+    d.style.width  = i === currentSlide ? '20px' : '8px';
+    d.style.background = i === currentSlide ? '#10b981' : '#e2e8f0';
+  });
+}
+
+function slideVideos(dir) {
+  goToSlide(currentSlide + dir);
+}
+
+// Play video in modal
+function playVideo(videoId, el) {
+  const title = el.closest('div[style*="min-width"]').querySelector('[style*="font-weight:700"]').textContent;
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('videoFrame').src = `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`;
+  document.getElementById('videoModal').style.display = 'flex';
+}
+
+function closeVideo() {
+  document.getElementById('videoModal').style.display = 'none';
+  document.getElementById('videoFrame').src = '';
+}
+
+// Keyboard navigation
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft') slideVideos(-1);
+  if (e.key === 'ArrowRight') slideVideos(1);
+  if (e.key === 'Escape') closeVideo();
+});
+</script>
+
 {% endblock %}
+

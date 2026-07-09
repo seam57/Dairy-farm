@@ -201,11 +201,6 @@ def farmer_dashboard(request):
             animal__tag_id__iexact=search_query
         ).order_by('-date')
 
-    # সব animal এর vaccination history
-    all_vax_history = VaccinationRecord.objects.filter(
-        animal__owner=request.user
-    ).select_related('animal').order_by('animal__tag_id', '-date')
-
     vaccinated_count   = animals.filter(last_vaccination_date__isnull=False).count()
     unvaccinated_count = animals.filter(last_vaccination_date__isnull=True).count()
     total_diary_records = DailyFarmDiary.objects.filter(farmer=request.user).count()
@@ -218,7 +213,6 @@ def farmer_dashboard(request):
         'animals': animals,
         'outbreak_alert': outbreak_alert,
         'vaccination_history_list': vaccination_history_list,
-        'all_vax_history': all_vax_history,
         'search_query': search_query,
         'vaccinated_count': vaccinated_count,
         'unvaccinated_count': unvaccinated_count,
@@ -298,10 +292,12 @@ def feed_stock_view(request):
             price_per_kg = float(request.POST.get('price_per_kg', 0) or 0)
             note         = request.POST.get('note', '').strip()
 
+            for_animal_type = request.POST.get('for_animal_type', 'all')
             if feed_name and quantity_kg > 0 and price_per_kg > 0:
                 total_cost = quantity_kg * price_per_kg
                 FeedStock.objects.create(
                     farmer=request.user,
+                    for_animal_type=for_animal_type,
                     feed_type=feed_type,
                     feed_name=feed_name,
                     quantity_kg=quantity_kg,
@@ -333,7 +329,7 @@ def feed_stock_view(request):
                         cost = qty * float(stock.price_per_kg)
                         total_used += qty
 
-                        # Feed usage record (model.save() এ automatically stock থেকে বাদ হবে)
+                        # Feed usage record
                         FeedUsage.objects.create(
                             farmer=request.user,
                             feed_stock=stock,
@@ -354,7 +350,10 @@ def feed_stock_view(request):
                             diary.feed_cost = float(diary.feed_cost) + cost
                             diary.save()
 
-                # ❌ এখানে আর stock বাদ দেওয়া লাগবে না — model.save() তে হয়ে গেছে
+                # Stock থেকে মোট বাদ দাও
+                if total_used > 0:
+                    stock.remaining_kg = float(stock.remaining_kg) - total_used
+                    stock.save()
 
             return redirect('feed_stock')
 
@@ -367,6 +366,19 @@ def feed_stock_view(request):
     stocks = FeedStock.objects.filter(farmer=request.user).order_by('-purchase_date')
     animals = Animal.objects.filter(owner=request.user)
 
+    # Group animals by type
+    cattle_animals = animals.filter(category='cow')
+    goat_animals   = animals.filter(category='goat')
+    hen_animals    = animals.filter(category='hen')
+    duck_animals   = animals.filter(category='duck')
+
+    # Group stocks by for_animal_type
+    stocks_cow  = stocks.filter(for_animal_type='cow')
+    stocks_goat = stocks.filter(for_animal_type='goat')
+    stocks_hen  = stocks.filter(for_animal_type='hen')
+    stocks_duck = stocks.filter(for_animal_type='duck')
+    stocks_all  = stocks.filter(for_animal_type='all')
+
     # Today's usage
     from datetime import date
     from collections import defaultdict
@@ -374,12 +386,11 @@ def feed_stock_view(request):
         farmer=request.user, date=date.today()
     ).select_related('feed_stock', 'animal')
 
-    # Date-wise all usage — modal এর জন্য
+    # Date-wise all usage
     all_usage = FeedUsage.objects.filter(
         farmer=request.user
     ).select_related('feed_stock', 'animal').order_by('-date')
 
-    # Group by date with totals
     usage_by_date = defaultdict(lambda: {'records': [], 'total_qty': 0, 'total_cost': 0})
     for u in all_usage:
         key = u.date.strftime("%d %b %Y")
@@ -399,11 +410,20 @@ def feed_stock_view(request):
 
     return render(request, 'dashboards/feed_stock.html', {
         'stocks': stocks,
+        'stocks_cow': stocks_cow,
+        'stocks_goat': stocks_goat,
+        'stocks_hen': stocks_hen,
+        'stocks_duck': stocks_duck,
+        'stocks_all': stocks_all,
         'animals': animals,
+        'cattle_animals': cattle_animals,
+        'goat_animals': goat_animals,
+        'hen_animals': hen_animals,
+        'duck_animals': duck_animals,
         'today_usage': today_usage,
+        'usage_by_date': usage_by_date,
         'total_stock_value': total_stock_value,
         'low_stock': low_stock,
-        'usage_by_date': usage_by_date,
     })
 
 # --- AgroTrack/Diary ---
@@ -807,6 +827,16 @@ def ai_prediction_view(request):
             except Exception as e:
                 error = f"AI সংযোগ সমস্যা: {str(e)[:200]}"
 
+    # ── Educational videos — Real YouTube IDs ──
+    videos = [
+        {'id': 'te-I-R6Gn30', 'title': 'গরুর রোগ চেনা ও চিকিৎসা',                 'animal': 'গরু',   'emoji': '🐄', 'color': '#3b82f6', 'topic': 'গরুর রোগ'},
+        {'id': 'UQ8quR2d7wc', 'title': 'গবাদিপশুর স্বাস্থ্য পরিচর্যা',             'animal': 'গরু',   'emoji': '🐄', 'color': '#3b82f6', 'topic': 'স্বাস্থ্য পরিচর্যা'},
+        {'id': 'LRTgd0J462E', 'title': 'পশুর রোগ নির্ণয় ও প্রতিকার',               'animal': 'সব',   'emoji': '💉', 'color': '#ef4444', 'topic': 'রোগ প্রতিকার'},
+        {'id': 'AdULjVoUQN8', 'title': 'গবাদিপশুর টিকা ও ভ্যাকসিনেশন',             'animal': 'সব',   'emoji': '💉', 'color': '#ef4444', 'topic': 'ভ্যাকসিনেশন'},
+        {'id': '-HE5J_7Filg', 'title': 'পশু পালনে সফল হওয়ার উপায়',                'animal': 'সব',   'emoji': '🌾', 'color': '#64748b', 'topic': 'সফল পালন'},
+        {'id': '0V_22esbgtI', 'title': 'খামারের খাদ্য ব্যবস্থাপনা',                 'animal': 'সব',   'emoji': '🌾', 'color': '#64748b', 'topic': 'খাদ্য ব্যবস্থাপনা'},
+    ]
+
     return render(request, 'dashboards/prediction.html', {
         'prediction_raw': prediction_raw,
         'error': error,
@@ -816,6 +846,7 @@ def ai_prediction_view(request):
         'net_profit': net_profit,
         'total_records': total_records,
         'animals_count': animals_count,
+        'videos': videos,
     })
 
 # --- Animal Analysis (AI + Real Data) ---

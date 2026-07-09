@@ -218,7 +218,7 @@
             <!-- ══ হিসাব যোগ করুন FORM ══ -->
             <div class="form-card">
                 <div class="form-card-header">
-                    <div class="header-icon"><i class="fas fa-plus"></i></div>
+                    <div class="header-icon"><i class="fas fa-plus"></i>📊</div>
                     <h5>হিসাব যোগ করুন</h5>
                 </div>
                 <div class="form-card-body">
@@ -229,7 +229,7 @@
                             <div class="field-wrap">
                                 <label>পশু নির্বাচন (ঐচ্ছিক)</label>
                                 <select name="animal_id" class="styled-select">
-                                    <option value="">🐾 জেনারেল এন্ট্রি</option>
+                                    <option value="">জেনারেল এন্ট্রি</option>
                                     {% for animal in animals %}
                                     <option value="{{ animal.id }}">{{ animal.tag_id }} — {{ animal.get_category_display }}</option>
                                     {% endfor %}
@@ -340,9 +340,9 @@
                             <tr>
                                 <td class="fw-bold text-dark">#{{ stat.tag_id }}</td>
                                 <td class="text-secondary">{{ stat.category }}</td>
-                                <td class="text-success fw-semibold">৳{{ stat.income|floatformat:-2 }}</td>
-                                <td class="text-danger fw-semibold">৳{{ stat.expense|floatformat:-2 }}</td>
-                                <td class="fw-bold">৳{{ stat.profit|floatformat:-2 }}</td>
+                                <td class="text-success fw-semibold">{{ stat.income|floatformat:-2 }}</td>
+                                <td class="text-danger fw-semibold">{{ stat.expense|floatformat:-2 }}</td>
+                                <td class="fw-bold">{{ stat.profit|floatformat:-2 }}</td>
                                 <td>
                                     {% if stat.profit >= 0 %}
                                     <span class="badge badge-profit px-3 py-2 rounded-pill">লাভ</span>
@@ -369,10 +369,10 @@
                             <tr>
                                 <td class="text-dark">{{ record.date|date:"d M" }}</td>
                                 <td>{% if record.animal %}<span class="animal-tag">#{{ record.animal.tag_id }}</span>{% else %}<span class="text-muted small">জেনারেল</span>{% endif %}</td>
-                                <td class="text-success fw-semibold">৳{{ record.total_income|floatformat:-2 }}</td>
-                                <td class="text-danger fw-semibold">৳{{ record.total_expense|floatformat:-2 }}</td>
+                                <td class="text-success fw-semibold">{{ record.total_income|floatformat:-2 }}</td>
+                                <td class="text-danger fw-semibold">{{ record.total_expense|floatformat:-2 }}</td>
                                 <td class="fw-bold text-dark">
-                                    ৳{{ record.net_profit|floatformat:-2 }}
+                                    {{ record.net_profit|floatformat:-2 }}
                                 </td>
                             </tr>
                             {% empty %}
@@ -405,10 +405,10 @@
         const summary = document.getElementById('liveSummary');
         if (income > 0 || expense > 0) {
             summary.style.display = 'flex';
-            document.getElementById('sumIncome').textContent = '৳' + income.toFixed(0);
-            document.getElementById('sumExpense').textContent = '৳' + expense.toFixed(0);
+            document.getElementById('sumIncome').textContent = '' + income.toFixed(0);
+            document.getElementById('sumExpense').textContent = '' + expense.toFixed(0);
             const profitEl = document.getElementById('sumProfit');
-            profitEl.textContent = '৳' + profit.toFixed(0);
+            profitEl.textContent = '' + profit.toFixed(0);
             profitEl.style.color = profit >= 0 ? '#15803d' : '#dc2626';
         } else {
             summary.style.display = 'none';

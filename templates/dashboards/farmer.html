@@ -112,7 +112,7 @@
         <!-- Header -->
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div>
-                <h4 class="fw-bold mb-1">স্বাগতম, <span style="color:var(--accent);">{{ request.user.first_name|default:request.user.username }}</span>! 👋</h4>
+                <h4 class="fw-bold mb-1">স্বাগতম, <span style="color:var(--accent);">{{ request.user.first_name|default:request.user.username }}</span></h4>
                 <p class="text-secondary mb-0" style="font-size:0.88rem;">আপনার খামারের সারসংক্ষেপ একনজরে দেখুন</p>
             </div>
             <button class="btn-add" data-bs-toggle="modal" data-bs-target="#addModal">
