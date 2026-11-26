@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load ai_format %}
 {% block title %}AI আর্থিক পূর্বাভাস{% endblock %}
 
 {% block content %}
@@ -175,7 +176,7 @@
     font-size: 0.96rem;
     line-height: 1.9;
     color: #334155;
-    white-space: pre-wrap;
+    white-space: normal;
     font-family: 'Hind Siliguri', sans-serif;
   }
 
@@ -369,7 +370,7 @@
         </span>
         আপনার ফার্মের বিশ্লেষণ ও পূর্বাভাস
       </h5>
-      <div class="ai-result">{{ prediction_raw }}</div>
+      <div class="ai-result">{{ prediction_raw|ai_format }}</div>
       <div style="margin-top:16px; font-size:0.8rem; color:#94a3b8; display:flex; align-items:center; gap:6px;">
         <i class="fas fa-info-circle"></i>
         এই prediction আপনার real ফার্ম ডেটা বিশ্লেষণ করে তৈরি। নতুন ডেটা যোগ করলে prediction আরো নির্ভুল হবে।
@@ -515,4 +516,3 @@ document.addEventListener('keydown', e => {
 </script>
 
 {% endblock %}
-

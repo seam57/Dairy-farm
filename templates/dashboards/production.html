@@ -1,0 +1,354 @@
+{% extends 'base.html' %}
+{% load ai_format %}
+{% block title %}উৎপাদন পূর্বাভাস - Livestock Pro{% endblock %}
+
+{% block content %}
+<style>
+  .pf-wrap { font-family: 'Hind Siliguri', 'Outfit', sans-serif; color: #0f172a; }
+  .pf-hero { background: linear-gradient(135deg, #0f172a 0%, #134e4a 100%); border-radius: 20px;
+             padding: 26px 28px; color: #fff; margin-bottom: 20px; display: flex; flex-wrap: wrap;
+             align-items: center; justify-content: space-between; gap: 16px; }
+  .pf-hero h2 { font-weight: 700; margin: 0 0 4px; font-size: 1.6rem; }
+  .pf-hero p { margin: 0; color: #cbd5e1; font-size: 0.95rem; }
+  .pf-tabs { display: flex; background: rgba(255,255,255,0.08); border-radius: 14px; padding: 5px; gap: 4px; }
+  .pf-tab { display: flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 10px;
+            color: #cbd5e1; text-decoration: none; font-weight: 600; transition: all 0.2s; }
+  .pf-tab:hover { color: #fff; background: rgba(255,255,255,0.06); }
+  .pf-tab.active { background: #10b981; color: #fff; box-shadow: 0 4px 14px rgba(16,185,129,0.35); }
+
+  .pf-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .pf-stat { background: #fff; border-radius: 16px; padding: 16px 18px; box-shadow: 0 4px 16px rgba(15,23,42,0.05);
+             display: flex; align-items: center; gap: 14px; }
+  .pf-stat .ic { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center;
+                 justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+  .pf-stat .lbl { font-size: 0.8rem; color: #64748b; }
+  .pf-stat .val { font-size: 1.15rem; font-weight: 700; }
+
+  .pf-card { background: #fff; border-radius: 18px; padding: 22px; box-shadow: 0 4px 18px rgba(15,23,42,0.06);
+             margin-bottom: 20px; }
+  .pf-card-title { font-weight: 700; font-size: 1.05rem; margin-bottom: 4px; display: flex; align-items: center; gap: 10px; }
+  .pf-card-title i { color: #10b981; }
+  .pf-card-sub { color: #64748b; font-size: 0.85rem; margin-bottom: 16px; }
+
+  .pf-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
+  .pf-form label { font-size: 0.85rem; font-weight: 600; color: #334155; margin-bottom: 4px; display: block; }
+  .pf-form .form-control, .pf-form .form-select { border-radius: 10px; border: 1.5px solid #e2e8f0; padding: 9px 12px; }
+  .pf-form .form-control:focus, .pf-form .form-select:focus { border-color: #10b981; box-shadow: 0 0 0 3px rgba(16,185,129,0.12); }
+  .pf-help { font-size: 0.75rem; color: #94a3b8; }
+  .pf-btn { background: #10b981; border: none; color: #fff; font-weight: 600; border-radius: 12px; padding: 12px;
+            width: 100%; margin-top: 16px; transition: background 0.2s; }
+  .pf-btn:hover { background: #059669; }
+
+  .pf-result { border-radius: 18px; padding: 24px; color: #fff;
+               background: linear-gradient(135deg, #059669 0%, #0d9488 100%); margin-bottom: 20px; }
+  .pf-result .lbl { font-size: 0.9rem; opacity: 0.85; }
+  .pf-result .big { font-size: 2.8rem; font-weight: 700; line-height: 1.1; }
+  .pf-result .unit { font-size: 1.05rem; font-weight: 500; opacity: 0.9; }
+  .pf-result .row-mini { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .pf-result .mini { background: rgba(255,255,255,0.14); border-radius: 12px; padding: 8px 14px; font-size: 0.85rem; }
+  .pf-result .mini b { font-size: 1rem; }
+
+  .pf-empty { text-align: center; padding: 50px 20px; color: #94a3b8; }
+  .pf-empty i { font-size: 2.6rem; color: #cbd5e1; margin-bottom: 12px; }
+
+  .pf-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .pf-pill { border: 1.5px solid #e2e8f0; background: #fff; color: #475569; border-radius: 30px; padding: 5px 14px;
+             font-size: 0.82rem; cursor: pointer; transition: all 0.15s; }
+  .pf-pill.active { background: #0f172a; border-color: #0f172a; color: #fff; }
+  .pf-insight { background: #f0fdf4; border-left: 4px solid #10b981; border-radius: 10px; padding: 10px 14px;
+                font-size: 0.9rem; color: #065f46; margin-top: 12px; }
+  .pf-advice { background: #f8fafc; border-left: 4px solid #06b6d4; border-radius: 12px; padding: 16px 18px;
+               line-height: 1.85; color: #1e293b; }
+  .chart-box { position: relative; height: 270px; }
+  .pf-table td, .pf-table th { font-size: 0.85rem; padding: 7px 10px; }
+  @media (max-width: 768px) { .pf-form { grid-template-columns: 1fr; } .pf-result .big { font-size: 2.2rem; } }
+</style>
+
+<div class="pf-wrap">
+
+  <!-- Header + tab -->
+  <div class="pf-hero">
+    <div>
+      <h2><i class="fas fa-chart-area me-2"></i>উৎপাদন পূর্বাভাস</h2>
+      <p>খামারের তথ্য দিন, Machine Learning model উৎপাদন অনুমান করবে আর কীভাবে বাড়ানো যায় দেখাবে</p>
+    </div>
+    <div class="pf-tabs">
+      <a href="?tab=milk" class="pf-tab {% if tab == 'milk' %}active{% endif %}"><i class="fas fa-cow"></i> গরুর দুধ</a>
+      <a href="?tab=broiler" class="pf-tab {% if tab == 'broiler' %}active{% endif %}"><i class="fas fa-drumstick-bite"></i> ব্রয়লারের ওজন</a>
+    </div>
+  </div>
+
+  {% if error %}
+    <div class="alert alert-warning">{{ error }}</div>
+  {% endif %}
+
+  {% if info %}
+  <!-- Model তথ্য -->
+  <div class="pf-stats">
+    <div class="pf-stat">
+      <div class="ic" style="background:#ecfdf5;color:#10b981"><i class="fas fa-microchip"></i></div>
+      <div><div class="lbl">সেরা Model</div><div class="val">{{ info.model_name }}</div></div>
+    </div>
+    <div class="pf-stat">
+      <div class="ic" style="background:#ecfeff;color:#06b6d4"><i class="fas fa-bullseye"></i></div>
+      <div><div class="lbl">R² Score (নির্ভুলতা)</div><div class="val">{{ info.metrics.r2 }}</div></div>
+    </div>
+    <div class="pf-stat">
+      <div class="ic" style="background:#fef3c7;color:#d97706"><i class="fas fa-ruler-horizontal"></i></div>
+      <div><div class="lbl">গড় ভুল (MAE)</div><div class="val">± {{ info.metrics.mae|floatformat:1 }} {% if tab == 'milk' %}লিটার{% else %}গ্রাম{% endif %}{% if info.metrics.mape %} <span style="font-size:0.8rem;color:#64748b">({{ info.metrics.mape|floatformat:1 }}%)</span>{% endif %}</div></div>
+    </div>
+    <div class="pf-stat">
+      <div class="ic" style="background:#f5f3ff;color:#8b5cf6"><i class="fas fa-database"></i></div>
+      {% if tab == 'milk' %}
+      <div><div class="lbl">Training data (Kaggle)</div><div class="val">{{ info.metrics.rows }} টি রেকর্ড</div></div>
+      {% else %}
+      <div><div class="lbl">Training data (INRAE, ফ্রান্স)</div><div class="val">{{ info.extra.birds }} টি মুরগি</div></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="row">
+    <!-- Form -->
+    <div class="col-lg-5">
+      <div class="pf-card">
+        <div class="pf-card-title"><i class="fas fa-clipboard-list"></i>
+          {% if tab == 'milk' %}গাভীর তথ্য{% else %}মুরগির তথ্য{% endif %}
+        </div>
+        <div class="pf-card-sub">আগে থেকে গড় মান বসানো আছে, আপনার খামারের মান দিয়ে বদলে নিন</div>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="tab" value="{{ tab }}">
+          <div class="pf-form">
+            {% if tab == 'broiler' %}
+            <div>
+              <label for="flock">খামারে মুরগির সংখ্যা</label>
+              <input id="flock" type="number" name="flock_size" class="form-control" value="{{ flock }}" min="1" step="1" required>
+              <div class="pf-help">মোট ওজন হিসাবের জন্য</div>
+            </div>
+            {% endif %}
+            {% for f in fields %}
+            <div>
+              <label for="f_{{ forloop.counter }}">{{ f.label }}</label>
+              {% if f.type == 'select' %}
+                <select id="f_{{ forloop.counter }}" name="{{ f.name }}" class="form-select">
+                  {% for o in f.options %}
+                    <option value="{{ o.value }}" {% if o.selected %}selected{% endif %}>{{ o.label }}</option>
+                  {% endfor %}
+                </select>
+              {% else %}
+                <input id="f_{{ forloop.counter }}" type="number" name="{{ f.name }}" class="form-control"
+                       value="{{ f.value }}" step="{{ f.step }}" min="{{ f.min }}" max="{{ f.max }}" required>
+              {% endif %}
+              {% if f.help %}<div class="pf-help">{{ f.help }}</div>{% endif %}
+            </div>
+            {% endfor %}
+          </div>
+          <button type="submit" class="pf-btn"><i class="fas fa-calculator me-2"></i>পূর্বাভাস দেখুন</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Result -->
+    <div class="col-lg-7">
+      {% if result %}
+      <div class="pf-result">
+        <div class="lbl">{% if tab == 'milk' %}অনুমানিত দৈনিক দুধ{% else %}এখনকার অনুমানিত ওজন{% endif %}</div>
+        <div><span class="big">{{ result.value }}</span> <span class="unit">{{ result.unit }}</span></div>
+        <div class="row-mini">
+          <div class="mini">সম্ভাব্য সীমা <b>{{ result.low }} - {{ result.high }}</b></div>
+          {% for k, v in result.extra %}<div class="mini">{{ k }} <b>{{ v }}</b></div>{% endfor %}
+        </div>
+      </div>
+
+      {% if growth %}
+      <div class="pf-card">
+        <div class="pf-card-title"><i class="fas fa-chart-line"></i>৪২ দিন পর্যন্ত ওজন: আপনার মুরগি বনাম গড়</div>
+        <div class="pf-card-sub">আপনার মুরগি একই হারে খেলে প্রতিদিন ওজন কেমন বাড়বে</div>
+        <div class="chart-box"><canvas id="growthChart"></canvas></div>
+        <div class="pf-insight">
+          আপনার মুরগি একই বয়সের গড় মুরগির <b>{{ growth.ratio_pct }}%</b> খাবার খাচ্ছে।
+          এভাবে চললে ৪২ দিনে ওজন হবে প্রায় <b>{{ growth.w42 }} গ্রাম</b> (গড় মুরগি {{ growth.avg42 }} গ্রাম),
+          প্রতি মুরগিতে মোট খাবার লাগবে প্রায় <b>{{ growth.feed42_kg }} কেজি</b>।
+        </div>
+      </div>
+      {% endif %}
+
+      {% if curves %}
+      <div class="pf-card">
+        <div class="pf-card-title"><i class="fas fa-sliders-h"></i>কী বদলালে উৎপাদন কেমন হবে</div>
+        <div class="pf-card-sub">অন্য সব তথ্য একই রেখে শুধু একটি জিনিস কম-বেশি করলে model যা বলছে</div>
+        <div class="pf-pills" id="whatifPills">
+          {% for c in curves %}
+            <button type="button" class="pf-pill {% if forloop.first %}active{% endif %}" data-i="{{ forloop.counter0 }}">{{ c.label }}</button>
+          {% endfor %}
+        </div>
+        <div class="chart-box"><canvas id="whatifChart"></canvas></div>
+        <div class="pf-insight" id="whatifInsight"></div>
+      </div>
+      {% endif %}
+      {% else %}
+      <div class="pf-card pf-empty">
+        <div><i class="fas fa-chart-line"></i></div>
+        <div style="font-weight:600;color:#475569">বাম পাশে তথ্য দিয়ে "পূর্বাভাস দেখুন" চাপুন</div>
+        <div class="small mt-1">ফলাফল, সম্ভাব্য সীমা আর উৎপাদন বাড়ানোর graph এখানে দেখাবে</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if advice %}
+  <div class="pf-card">
+    <div class="pf-card-title"><i class="fas fa-user-md"></i>উৎপাদন বাড়ানোর পরামর্শ</div>
+    <div class="pf-card-sub">Model এর ফলাফল দেখে AI এর সহজ পরামর্শ</div>
+    <div class="pf-advice">{{ advice|ai_format }}</div>
+  </div>
+  {% endif %}
+
+  <!-- Model performance graph -->
+  <div class="row">
+    <div class="col-lg-6">
+      <div class="pf-card">
+        <div class="pf-card-title"><i class="fas fa-star"></i>উৎপাদনে কোন বিষয়ের প্রভাব বেশি</div>
+        <div class="pf-card-sub">Permutation importance, শতাংশে</div>
+        <div class="chart-box"><canvas id="impChart"></canvas></div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="pf-card">
+        <div class="pf-card-title"><i class="fas fa-bullseye"></i>আসল বনাম Model এর অনুমান</div>
+        <div class="pf-card-sub">Test data, লাল দাগের যত কাছে বিন্দু, তত নির্ভুল</div>
+        <div class="chart-box"><canvas id="scatterChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pf-card">
+    <div class="pf-card-title"><i class="fas fa-balance-scale"></i>৪টি Model এর তুলনা</div>
+    <div class="pf-card-sub">একই test data তে, সবচেয়ে ভালোটি নিজে থেকে বেছে নেওয়া হয়েছে</div>
+    <div class="row align-items-center">
+      <div class="col-lg-6"><div class="chart-box" style="height:240px"><canvas id="modelChart"></canvas></div></div>
+      <div class="col-lg-6">
+        <table class="table pf-table mb-0">
+          <thead><tr><th>Model</th><th>R²</th><th>MAE</th><th>RMSE</th></tr></thead>
+          <tbody>
+            {% for r in info.comparison %}
+            <tr {% if r.model == info.model_name %}style="background:#ecfdf5;font-weight:600"{% endif %}>
+              <td>{{ r.model }}{% if r.model == info.model_name %} <span class="badge bg-success ms-1">সেরা</span>{% endif %}</td>
+              <td>{{ r.r2 }}</td><td>{{ r.mae }}</td><td>{{ r.rmse }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <div class="small text-muted mt-2">5-fold cross validation R²: {{ info.metrics.cv_r2 }}</div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+{{ chart_data|json_script:"pf-data" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+(function () {
+  if (typeof Chart === 'undefined') return;
+  const d = JSON.parse(document.getElementById('pf-data').textContent);
+  Chart.defaults.font.family = "'Hind Siliguri', 'Outfit', sans-serif";
+  Chart.defaults.color = '#475569';
+  const grid = { color: 'rgba(148,163,184,0.15)' };
+
+  // ১. What-if curve
+  const wc = document.getElementById('whatifChart');
+  if (wc && d.curves && d.curves.length) {
+    let chart;
+    const insight = document.getElementById('whatifInsight');
+    function draw(i) {
+      const c = d.curves[i];
+      const nowIdx = c.x.reduce((best, x, k) => Math.abs(x - c.now_x) < Math.abs(c.x[best] - c.now_x) ? k : best, 0);
+      const pointColors = c.x.map((x, k) => k === nowIdx ? '#ef4444' : '#10b981');
+      const pointSizes = c.x.map((x, k) => k === nowIdx ? 7 : 3);
+      if (chart) chart.destroy();
+      chart = new Chart(wc, {
+        type: 'line',
+        data: { labels: c.x, datasets: [{ label: 'উৎপাদন', data: c.y, borderColor: '#10b981',
+                backgroundColor: 'rgba(16,185,129,0.12)', fill: true, tension: 0.35,
+                pointBackgroundColor: pointColors, pointRadius: pointSizes }] },
+        options: { maintainAspectRatio: false, plugins: { legend: { display: false } },
+                   scales: { x: { title: { display: true, text: c.xlabel || c.label }, grid },
+                             y: { title: { display: true, text: c.xlabel ? c.label : 'উৎপাদন' }, grid } } }
+      });
+      const xname = c.xlabel || c.label;
+      insight.innerHTML = c.gain > 0
+        ? `<b>${xname}</b> এখন ${c.now_x}। ${c.best_x} করলে ${c.xlabel ? c.label : 'উৎপাদন'} বেড়ে প্রায় <b>${c.best_y}</b> হতে পারে (+${c.gain})। লাল বিন্দু = এখনকার অবস্থা।`
+        : `<b>${xname}</b> এখন ${c.now_x}, এটা প্রায় সবচেয়ে ভালো অবস্থায় আছে। লাল বিন্দু = এখনকার অবস্থা।`;
+    }
+    document.querySelectorAll('#whatifPills .pf-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#whatifPills .pf-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        draw(parseInt(btn.dataset.i));
+      });
+    });
+    draw(0);
+  }
+
+  // ১খ. ব্রয়লার growth curve
+  const gc = document.getElementById('growthChart');
+  if (gc && d.growth) {
+    new Chart(gc, {
+      type: 'line',
+      data: { labels: d.growth.ages, datasets: [
+        { label: 'আপনার মুরগি', data: d.growth.yours, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.12)',
+          fill: true, tension: 0.35, pointRadius: 0, borderWidth: 2.5 },
+        { label: 'গড় মুরগি', data: d.growth.avg, borderColor: '#94a3b8', borderDash: [6, 5],
+          tension: 0.35, pointRadius: 0, borderWidth: 2 }
+      ] },
+      options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+                 scales: { x: { title: { display: true, text: 'বয়স (দিন)' }, grid },
+                           y: { title: { display: true, text: 'ওজন (গ্রাম)' }, grid } } }
+    });
+  }
+
+  // ২. Feature importance
+  const ic = document.getElementById('impChart');
+  if (ic && d.imp_labels) {
+    new Chart(ic, {
+      type: 'bar',
+      data: { labels: d.imp_labels, datasets: [{ data: d.imp_values, backgroundColor: '#8b5cf6', borderRadius: 6 }] },
+      options: { indexAxis: 'y', maintainAspectRatio: false, plugins: { legend: { display: false } },
+                 scales: { x: { grid, ticks: { callback: v => v + '%' } }, y: { grid: { display: false } } } }
+    });
+  }
+
+  // ৩. Actual vs predicted
+  const sc = document.getElementById('scatterChart');
+  if (sc && d.scatter) {
+    const all = d.scatter.flatMap(p => [p.x, p.y]);
+    const lo = Math.min(...all), hi = Math.max(...all);
+    new Chart(sc, {
+      type: 'scatter',
+      data: { datasets: [
+        { label: 'Test data', data: d.scatter, backgroundColor: 'rgba(6,182,212,0.45)', pointRadius: 3 },
+        { label: 'নিখুঁত অনুমান', type: 'line', data: [{x: lo, y: lo}, {x: hi, y: hi}],
+          borderColor: '#ef4444', borderDash: [6, 5], pointRadius: 0, borderWidth: 1.5 }
+      ] },
+      options: { maintainAspectRatio: false,
+                 scales: { x: { title: { display: true, text: 'আসল মান' }, grid },
+                           y: { title: { display: true, text: 'Model এর অনুমান' }, grid } } }
+    });
+  }
+
+  // ৪. Model comparison
+  const mc = document.getElementById('modelChart');
+  if (mc && d.models) {
+    new Chart(mc, {
+      type: 'bar',
+      data: { labels: d.models, datasets: [{ label: 'R² (%)', data: d.r2, borderRadius: 6,
+              backgroundColor: d.r2.map((v, i) => i === 0 ? '#10b981' : '#cbd5e1') }] },
+      options: { maintainAspectRatio: false, plugins: { legend: { display: false } },
+                 scales: { y: { min: Math.min(0, ...d.r2), max: 100, grid, ticks: { callback: v => v + '%' } },
+                           x: { grid: { display: false } } } }
+    });
+  }
+})();
+</script>
+{% endblock %}

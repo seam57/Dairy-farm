@@ -185,67 +185,7 @@
 </head>
 <body>
 
-<div class="sidebar">
-    <div class="sidebar-logo">
-        <i class="fas fa-cow"></i>
-        <span>LIVESTOCK PRO</span>
-    </div>
-    <nav class="nav flex-column">
-        <a href="{% url 'profile_view' %}"
-           class="nav-link {% if request.resolver_match.url_name == 'profile_view' %}active{% endif %}">
-            <i class="fas fa-user-circle"></i> প্রোফাইল
-        </a>
-        <a href="{% url 'farmer_dashboard' %}"
-           class="nav-link {% if request.resolver_match.url_name == 'farmer_dashboard' %}active{% endif %}">
-            <i class="fas fa-th-large"></i> ড্যাশবোর্ড
-        </a>
-        <a href="{% url 'daily_diary' %}"
-           class="nav-link {% if request.resolver_match.url_name == 'daily_diary' %}active{% endif %}">
-            <i class="fas fa-chart-pie"></i> এগ্রোট্র্যাক
-        </a>
-
-        <!-- Feed Stock -->
-        <a href="{% url 'feed_stock' %}"
-           class="nav-link {% if request.resolver_match.url_name == 'feed_stock' %}active{% endif %}"
-           style="{% if request.resolver_match.url_name != 'feed_stock' %}color:#f59e0b;{% endif %}">
-            <i class="fas fa-box"></i> খাদ্য স্টক
-        </a>
-
-        <!-- AI Doctor -->
-        <div class="ai-doctor-wrap">
-            <a href="{% url 'farm_ai_doctor' %}"
-               class="nav-link {% if request.resolver_match.url_name == 'farm_ai_doctor' %}active{% endif %}">
-                <i class="fas fa-robot"></i> এআই ডাক্তার
-            </a>
-        </div>
-
-        <!-- Animal Analysis + AI Prediction -->
-        <div class="analysis-wrap">
-            <a href="{% url 'animal_analysis' %}"
-               class="nav-link {% if request.resolver_match.url_name == 'animal_analysis' %}active{% endif %}"
-               style="{% if request.resolver_match.url_name != 'animal_analysis' %}color:#7c3aed;{% endif %}">
-                <i class="fas fa-microscope"></i> পশু বিশ্লেষণ
-            </a>
-            <a href="{% url 'ai_prediction' %}"
-               class="nav-link {% if request.resolver_match.url_name == 'ai_prediction' %}active{% endif %}"
-               style="{% if request.resolver_match.url_name != 'ai_prediction' %}color:#f59e0b;{% endif %}">
-                <i class="fas fa-chart-line"></i> AI পূর্বাভাস
-            </a>
-        </div>
-
-        <!-- Disease News -->
-        <a href="{% url 'disease_news' %}"
-           class="nav-link {% if request.resolver_match.url_name == 'disease_news' %}active{% endif %}"
-           style="{% if request.resolver_match.url_name != 'disease_news' %}color:#f87171;{% endif %}">
-            <i class="fas fa-newspaper"></i> রোগের আপডেট
-        </a>
-    </nav>
-    <div class="sidebar-bottom">
-        <a href="{% url 'logout' %}" class="nav-link danger">
-            <i class="fas fa-sign-out-alt"></i> লগআউট
-        </a>
-    </div>
-</div>
+{% include 'partials/sidebar.html' %}
 
 <div class="main-content">
     {% block content %}{% endblock %}

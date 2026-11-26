@@ -1,0 +1,103 @@
+{% comment %}
+   Livestock Pro — Common Sidebar
+   সব page এ একই sidebar। নতুন button লাগলে শুধু এই file এ যোগ করলেই সব page এ চলে আসবে।
+{% endcomment %}
+{% with u=request.resolver_match.url_name %}
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  /* ID দিয়ে লেখা, যাতে কোনো page এর নিজের CSS এই sidebar বদলাতে না পারে */
+  #lp-sidebar {
+    position: fixed; top: 0; left: 0; bottom: 0; width: 250px; z-index: 1040;
+    background: #0f172a; display: flex; flex-direction: column;
+    font-family: 'Hind Siliguri', 'Segoe UI', sans-serif; overflow-y: auto;
+    box-shadow: 2px 0 12px rgba(0,0,0,0.15);
+  }
+  #lp-sidebar * { box-sizing: border-box; }
+  #lp-sidebar .lp-logo {
+    display: flex; align-items: center; gap: 10px; padding: 24px 22px 18px;
+    border-bottom: 1px solid rgba(255,255,255,0.07); text-decoration: none;
+  }
+  #lp-sidebar .lp-logo i { color: #10b981; font-size: 1.25rem; }
+  #lp-sidebar .lp-logo span { color: #fff; font-weight: 700; font-size: 1.05rem; letter-spacing: 0.5px; }
+  #lp-sidebar .lp-nav { padding: 14px 12px; flex: 1; display: flex; flex-direction: column; gap: 3px; }
+  #lp-sidebar .lp-section {
+    color: #64748b; font-size: 0.72rem; font-weight: 600; letter-spacing: 1px;
+    text-transform: uppercase; padding: 14px 12px 6px; margin: 0;
+  }
+  #lp-sidebar .lp-link {
+    display: flex; align-items: center; gap: 12px; padding: 10px 14px; margin: 0;
+    border-radius: 10px; color: #cbd5e1; text-decoration: none; font-size: 0.95rem;
+    font-weight: 500; line-height: 1.4; border: none; background: transparent;
+    transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+  }
+  #lp-sidebar .lp-link i { width: 20px; text-align: center; font-size: 0.95rem; flex-shrink: 0; }
+  #lp-sidebar .lp-link:hover { background: rgba(255,255,255,0.07); color: #fff; transform: translateX(3px); }
+  #lp-sidebar .lp-link.active {
+    background: #10b981; color: #fff; box-shadow: 0 4px 14px rgba(16,185,129,0.35); transform: none;
+  }
+  #lp-sidebar .lp-link.active i { color: #fff !important; }
+  #lp-sidebar .lp-bottom { padding: 12px; border-top: 1px solid rgba(255,255,255,0.07); }
+  #lp-sidebar .lp-logout { color: #f87171; }
+  #lp-sidebar .lp-logout:hover { background: rgba(248,113,113,0.12); color: #fca5a5; }
+
+  /* সব page এর main অংশ sidebar এর পাশে একই জায়গায় */
+  .main-content, .main { margin-left: 250px !important; }
+
+  /* মোবাইল / ছোট screen: sidebar উপরে চলে আসবে */
+  @media (max-width: 991px) {
+    #lp-sidebar { position: relative; width: 100%; bottom: auto; flex-direction: column; }
+    #lp-sidebar .lp-nav { flex-direction: row; flex-wrap: wrap; padding: 8px; }
+    #lp-sidebar .lp-section { display: none; }
+    #lp-sidebar .lp-link { padding: 8px 12px; font-size: 0.88rem; }
+    #lp-sidebar .lp-bottom { border-top: none; padding: 0 8px 8px; }
+    .main-content, .main { margin-left: 0 !important; width: 100% !important; }
+  }
+</style>
+
+<aside id="lp-sidebar">
+  <a href="{% url 'farmer_dashboard' %}" class="lp-logo">
+    <i class="fas fa-cow"></i><span>LIVESTOCK PRO</span>
+  </a>
+
+  <nav class="lp-nav">
+    <a href="{% url 'profile_view' %}" class="lp-link {% if u == 'profile_view' %}active{% endif %}">
+      <i class="fas fa-user-circle" style="color:#94a3b8"></i> প্রোফাইল
+    </a>
+    <a href="{% url 'farmer_dashboard' %}" class="lp-link {% if u == 'farmer_dashboard' %}active{% endif %}">
+      <i class="fas fa-th-large" style="color:#60a5fa"></i> ড্যাশবোর্ড
+    </a>
+    <a href="{% url 'daily_diary' %}" class="lp-link {% if u == 'daily_diary' %}active{% endif %}">
+      <i class="fas fa-chart-pie" style="color:#34d399"></i> এগ্রোট্র্যাক
+    </a>
+    <a href="{% url 'feed_stock' %}" class="lp-link {% if u == 'feed_stock' %}active{% endif %}">
+      <i class="fas fa-box" style="color:#f59e0b"></i> খাদ্য স্টক
+    </a>
+
+    <p class="lp-section">AI টুলস</p>
+    <a href="{% url 'farm_ai_doctor' %}" class="lp-link {% if u == 'farm_ai_doctor' %}active{% endif %}">
+      <i class="fas fa-robot" style="color:#10b981"></i> এআই ডাক্তার
+    </a>
+    <a href="{% url 'production_forecast' %}" class="lp-link {% if u == 'production_forecast' %}active{% endif %}">
+      <i class="fas fa-chart-area" style="color:#22d3ee"></i> উৎপাদন পূর্বাভাস
+    </a>
+    <a href="{% url 'animal_analysis' %}" class="lp-link {% if u == 'animal_analysis' %}active{% endif %}">
+      <i class="fas fa-microscope" style="color:#a78bfa"></i> পশু বিশ্লেষণ
+    </a>
+    <a href="{% url 'ai_prediction' %}" class="lp-link {% if u == 'ai_prediction' %}active{% endif %}">
+      <i class="fas fa-chart-line" style="color:#fbbf24"></i> AI পূর্বাভাস
+    </a>
+
+    <p class="lp-section">তথ্য</p>
+    <a href="{% url 'disease_news' %}" class="lp-link {% if u == 'disease_news' %}active{% endif %}">
+      <i class="fas fa-newspaper" style="color:#f87171"></i> রোগের আপডেট
+    </a>
+  </nav>
+
+  <div class="lp-bottom">
+    <a href="{% url 'logout' %}" class="lp-link lp-logout">
+      <i class="fas fa-sign-out-alt"></i> লগআউট
+    </a>
+  </div>
+</aside>
+{% endwith %}

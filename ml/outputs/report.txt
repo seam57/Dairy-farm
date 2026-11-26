@@ -1,0 +1,18 @@
+গরুর দুধ (লিটার/দিন)
+            model     r2   mae  rmse  mape
+Gradient Boosting 0.9432 1.087 1.364 20.03
+Linear Regression 0.9413 1.103 1.387 20.71
+    Random Forest 0.9386 1.129 1.419 20.71
+              KNN 0.7005 2.532 3.133 52.51
+Best: Gradient Boosting
+5-fold CV R2: 0.9394 ± 0.0017
+
+ব্রয়লারের ওজন (গ্রাম)
+            model     r2     mae    rmse  mape
+Gradient Boosting 0.9916  49.571  72.817  4.79
+              KNN 0.9909  51.123  75.924  4.86
+    Random Forest 0.9905  52.426  77.840  5.00
+Linear Regression 0.9687 114.560 141.050 24.86
+Best: Gradient Boosting
+5-fold CV R2: 0.9891 ± 0.0013
+

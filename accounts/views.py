@@ -68,8 +68,34 @@ def _build_rag_context(results: list) -> str:
 # --- Groq AI Configuration ---
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 load_dotenv(os.path.join(BASE_DIR, '.env'))
-GROQ_API_KEY = os.environ.get('GROQ_API_KEY', '')
+GROQ_API_KEY = os.environ.get('GROQ_API_KEY', '').strip().strip('"').strip("'")
 groq_client = Groq(api_key=GROQ_API_KEY)
+
+# Groq পুরনো model গুলো বন্ধ করে দিয়েছে (llama-3.3-70b-versatile → 16 Aug 2026,
+# llama-4-scout → 17 Jul 2026)। নতুন model নিচে; .env থেকেও বদলানো যাবে।
+GROQ_TEXT_MODEL = os.environ.get('GROQ_TEXT_MODEL', 'openai/gpt-oss-120b')
+GROQ_VISION_MODEL = os.environ.get('GROQ_VISION_MODEL', 'qwen/qwen3.8-27b')
+
+import re as _re
+
+def _clean_ai_text(text):
+    """Reasoning model এর <think>...</think> অংশ বাদ দিয়ে শুধু উত্তর রাখে"""
+    text = text or ""
+    text = _re.sub(r"<think>.*?</think>", "", text, flags=_re.S)
+    return text.strip()
+
+def _extra_params(model):
+    # gpt-oss reasoning model — low effort দিলে দ্রুত উত্তর আসে
+    if model.startswith("openai/gpt-oss"):
+        return {"reasoning_effort": "low"}
+    return {}
+
+AI_STYLE = (
+    "তুমি একজন দয়ালু, অভিজ্ঞ বাংলাদেশি পশু চিকিৎসক, একজন সাধারণ কৃষকের সাথে সামনাসামনি কথা বলছ। "
+    "সহজ, স্বাভাবিক, মানুষের মতো কথ্য বাংলায় লেখো — বইয়ের ভাষা বা যন্ত্রের মতো লিস্ট না। "
+    "কোনো markdown চিহ্ন (** , ## , টেবিল) ব্যবহার করবে না। দরকার হলে ছোট শিরোনাম আলাদা লাইনে "
+    "আর পয়েন্টের শুরুতে '- ' দাও। কঠিন শব্দ হলে সাথে সহজ মানে বলে দাও।"
+)
 
 def groq_chat(prompt, image_path=None):
     """Groq দিয়ে AI response নেওয়ার helper function"""
@@ -77,9 +103,8 @@ def groq_chat(prompt, image_path=None):
         # Image সহ — vision model use করো
         with open(image_path, 'rb') as f:
             img_data = base64.b64encode(f.read()).decode('utf-8')
-        # image extension detect
         ext = image_path.split('.')[-1].lower()
-        mime = 'image/jpeg' if ext in ['jpg','jpeg'] else f'image/{ext}'
+        mime = 'image/jpeg' if ext in ['jpg', 'jpeg'] else f'image/{ext}'
         messages = [{
             "role": "user",
             "content": [
@@ -87,19 +112,19 @@ def groq_chat(prompt, image_path=None):
                 {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{img_data}"}}
             ]
         }]
-        response = groq_client.chat.completions.create(
-            model="meta-llama/llama-4-scout-17b-16e-instruct",
-            messages=messages,
-            max_tokens=1500
-        )
+        model = GROQ_VISION_MODEL
     else:
         messages = [{"role": "user", "content": prompt}]
-        response = groq_client.chat.completions.create(
-            model="llama-3.3-70b-versatile",
-            messages=messages,
-            max_tokens=1500
-        )
-    return response.choices[0].message.content
+        model = GROQ_TEXT_MODEL
+    messages = [{"role": "system", "content": AI_STYLE}] + messages
+
+    response = groq_client.chat.completions.create(
+        model=model,
+        messages=messages,
+        max_tokens=3000,
+        **_extra_params(model)
+    )
+    return _clean_ai_text(response.choices[0].message.content)
 
 
 # --- Disease Outbreak Alert (Groq Web Search) ---
@@ -143,24 +168,26 @@ Bird Flu, Newcastle Disease, FMD, Lumpy Skin Disease, PPR, Anthrax সহ যে
 
 কোনো outbreak না থাকলে: {"updated": "মাস বছর", "alerts": []}"""
 
-        response = groq_client.chat.completions.create(
-            model="llama-3.3-70b-versatile",
-            messages=[{"role": "user", "content": prompt}],
-            max_tokens=800,
-            tools=[{"type": "web_search_20250305", "name": "web_search"}]
-        )
+        try:
+            # gpt-oss-120b এর built-in browser search দিয়ে web থেকে খোঁজা
+            response = groq_client.chat.completions.create(
+                model=GROQ_TEXT_MODEL,
+                messages=[{"role": "user", "content": prompt}],
+                max_tokens=2000,
+                tools=[{"type": "browser_search"}],
+                **_extra_params(GROQ_TEXT_MODEL)
+            )
+        except Exception as search_err:
+            # web search না চললে সাধারণ উত্তর
+            print(f"[OUTBREAK SEARCH FALLBACK]: {search_err}")
+            response = groq_client.chat.completions.create(
+                model=GROQ_TEXT_MODEL,
+                messages=[{"role": "user", "content": prompt}],
+                max_tokens=2000,
+                **_extra_params(GROQ_TEXT_MODEL)
+            )
 
-        # content blocks থেকে text বের করো
-        full_text = ""
-        if hasattr(response.choices[0].message, 'content') and response.choices[0].message.content:
-            full_text = response.choices[0].message.content
-        else:
-            # tool_use response হলে content list থেকে নাও
-            for block in (response.choices[0].message.content or []):
-                if hasattr(block, 'text'):
-                    full_text += block.text
-
-        full_text = full_text.strip()
+        full_text = _clean_ai_text(response.choices[0].message.content)
         if "```" in full_text:
             full_text = full_text.split("```")[1].replace("json","").strip()
 
@@ -564,7 +591,9 @@ def farm_ai_doctor(request):
         except Exception as e:
             error_msg = str(e)
             print(f"[AI DOCTOR ERROR]: {error_msg}")  # terminal এ দেখাবে
-            if "api_key" in error_msg.lower() or "authentication" in error_msg.lower() or "credential" in error_msg.lower():
+            if "decommissioned" in error_msg.lower() or "model_not_found" in error_msg.lower() or "does not exist" in error_msg.lower():
+                response_text = "❌ AI model বন্ধ হয়ে গেছে। .env এ GROQ_TEXT_MODEL / GROQ_VISION_MODEL আপডেট করুন।"
+            elif "api_key" in error_msg.lower() or "authentication" in error_msg.lower() or "credential" in error_msg.lower():
                 response_text = "❌ GROQ_API_KEY সমস্যা। .env ফাইলে সঠিক GROQ_API_KEY আছে কিনা চেক করুন।"
             elif "quota" in error_msg.lower() or "limit" in error_msg.lower():
                 response_text = "⚠️ API quota শেষ। কিছুক্ষণ পর আবার চেষ্টা করুন।"
@@ -1051,3 +1080,92 @@ def profile_view(request):
         return redirect('/profile/?saved=1')
     return render(request, 'accounts/profile.html', {'profile': profile})
 
+
+# --- উৎপাদন পূর্বাভাস: গরুর দুধ ও ব্রয়লারের ওজন (Machine Learning + LLM) ---
+@login_required
+def production_view(request):
+    from . import production_predictor as pp
+
+    tab = request.POST.get("tab") or request.GET.get("tab") or "milk"
+    if tab not in ("milk", "broiler"):
+        tab = "milk"
+
+    info = pp.page_info(tab)
+    values, result, curves, growth, advice, error = {}, None, None, None, None, None
+    flock = 500
+
+    if info is None:
+        error = "এই model এখনো train করা হয়নি। Terminal এ চালাও: python ml/train_production_models.py"
+
+    elif request.method == "POST":
+        try:
+            values = pp.parse_post(tab, request.POST)
+            pred = pp.predict(tab, values)
+            curves = pp.whatif(tab, values)
+            mae = info["metrics"]["mae"]
+
+            if tab == "milk":
+                result = {
+                    "value": round(pred, 1), "unit": "লিটার / দিন",
+                    "low": round(max(0, pred - mae), 1), "high": round(pred + mae, 1),
+                    "extra": [("মাসে প্রায়", f"{round(pred * 30)} লিটার")],
+                }
+                what = f"একটি গাভীর দৈনিক দুধ {result['value']} লিটার"
+            else:
+                try:
+                    flock = max(1, int(float(request.POST.get("flock_size", 500))))
+                except ValueError:
+                    flock = 500
+                growth = pp.broiler_projection(values)
+                result = {
+                    "value": int(round(pred)), "unit": "গ্রাম / মুরগি",
+                    "low": int(round(max(0, pred - mae))), "high": int(round(pred + mae)),
+                    "extra": [
+                        ("৪২ দিনে সম্ভাব্য ওজন", f"{growth['w42'] / 1000:.2f} কেজি"),
+                        ("FCR (৪২ দিন)", f"{growth['fcr42']}"),
+                        (f"{flock} টি মুরগির মোট ওজন (৪২ দিনে)", f"{growth['w42'] * flock / 1000:,.0f} কেজি"),
+                    ],
+                }
+                what = (f"একটি ব্রয়লারের এখনকার ওজন {result['value']} গ্রাম, ৪২ দিনে সম্ভাব্য {growth['w42']} গ্রাম, "
+                        f"FCR {growth['fcr42']}, গড়ের তুলনায় খাবার {growth['ratio_pct']}%")
+
+            # LLM দিয়ে সহজ ভাষায় পরামর্শ
+            tips = "\n".join(
+                f"- {c['label']}: খাবার এখন {c['now_x']}, {c['best_x']} হলে প্রায় {c['best_y']}"
+                for c in curves if c["gain"] > 0
+            ) or "- বর্তমান অবস্থা প্রায় সবচেয়ে ভালো"
+            given = ", ".join(f"{f['label']}: {values.get(f['name'])}" for f in pp.form_spec(tab, values)
+                              if f["name"] in values)
+            prompt = (
+                f"Machine Learning model এর অনুমান: {what}।\n"
+                f"খামারির দেওয়া তথ্য: {given}\n"
+                f"Model এর what-if বিশ্লেষণ:\n{tips}\n\n"
+                "খামারিকে ৩-৪টি ছোট, বাস্তব পরামর্শ দাও কীভাবে উৎপাদন বাড়ানো যায় (খাবার, পানি, ঘর, যত্ন)। "
+                + ("ব্রয়লারের ক্ষেত্রে শুধু বেশি খাওয়ানো নয়, FCR (কম খাবারে বেশি ওজন) ভালো রাখার কথাও বলো। "
+                   if tab == "broiler" else "")
+                + "বাংলাদেশের প্রেক্ষাপটে সহজ ভাষায়, ৮০-১২০ শব্দে।"
+            )
+            try:
+                advice = groq_chat(prompt)
+            except Exception as e:
+                print(f"[PRODUCTION LLM ERROR]: {e}")
+        except Exception as e:
+            print(f"[PRODUCTION ERROR]: {e}")
+            error = f"Prediction করা যায়নি: {str(e)[:200]}"
+
+    chart_data = dict(info["chart"]) if info else {}
+    chart_data["curves"] = curves or []
+    chart_data["growth"] = growth
+
+    return render(request, "dashboards/production.html", {
+        "tab": tab,
+        "info": info,
+        "fields": pp.form_spec(tab, values) if info else None,
+        "result": result,
+        "curves": curves,
+        "growth": growth,
+        "flock": flock,
+        "advice": advice,
+        "error": error,
+        "chart_data": chart_data,
+    })
